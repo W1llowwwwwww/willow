@@ -1,5 +1,5 @@
 /*
- * willow · 界面与流程
+ * Furnace · 界面与流程
  * ------------------------------------------------------------------
  * 输入 → 引擎固定步长更新（1/60s）→ Canvas 绘制 + DOM HUD。
  * 1× / 2× / 4× 只改变「每帧跑几个逻辑步」，每一步仍是 1/60s，
@@ -569,7 +569,7 @@
   function exportTelemetryJSON() {
     if (!engine) return;
     const s = engine.state;
-    download('willow_telemetry_seed' + s.seed + '_' + (s.result || 'run') + '.json', JSON.stringify(buildTelemetry(), null, 2), 'application/json;charset=utf-8');
+    download('Furnace_telemetry_seed' + s.seed + '_' + (s.result || 'run') + '.json', JSON.stringify(buildTelemetry(), null, 2), 'application/json;charset=utf-8');
   }
 
   function exportTelemetryCSV() {
@@ -581,7 +581,7 @@
       lines.push([r.t, r.level, r.hp, r.maxHp, r.kills, r.enemies, r.dmg, r.taken, r.xp].join(','));
     }
     lines.push([Math.round(s.time * 10) / 10, s.player.level, Math.ceil(s.player.hp), Math.round(s.player.maxHp), s.stats.kills, s.enemies.length, Math.round(s.stats.damageDealt), Math.round(s.stats.damageTaken), s.stats.xpCollected].join(','));
-    download('willow_timeline_seed' + s.seed + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+    download('Furnace_timeline_seed' + s.seed + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
   }
 
   /* ============================ 主循环 ============================ */

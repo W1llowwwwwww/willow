@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="willow —— 一个自己做的类幸存者小游戏，初版 Demo。打开浏览器就能玩。">
-  <title>willow · 类幸存者小游戏 Demo</title>
+  <meta name="description" content="Furnace —— 一个自己做的类幸存者小游戏，初版 Demo。打开浏览器就能玩。">
+  <title>Furnace · 类幸存者小游戏 Demo</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app">
-    <canvas id="game" aria-label="willow 游戏画面"></canvas>
+    <canvas id="game" aria-label="Furnace 游戏画面"></canvas>
     <div id="vignette"></div>
 
     <!-- ============================ HUD ============================ -->
@@ -55,17 +55,22 @@
     <!-- ============================ 标题 ============================ -->
     <section id="screen-title" class="screen">
       <div class="title-inner">
-        <div class="eyebrow">个人游戏 Demo · SURVIVORS</div>
-        <h1 class="logo">willow</h1>
-        <div class="logo-en">A SMALL SURVIVORS DEMO</div>
-        <p class="tagline">拾取经验，搭配三把武器，击败第 8 分钟降临的熔炉之主。</p>
-        <div class="tag-cards">
-          <div class="tag-card"><b>8–10'</b><span>单局时长</span></div>
-          <div class="tag-card"><b>4 + 6</b><span>武器 × 被动</span></div>
-          <div class="tag-card"><b>8'</b><span>首领战</span></div>
-        </div>
+        <div class="eyebrow">烬火试炼 <span> SURVIVORS</span></div>
+        <h1 class="wordmark" aria-label="Furnace">
+          <svg viewBox="0 0 474 96" aria-hidden="true" fill="currentColor" fill-rule="evenodd">
+            <path d="M0 96V0H56L51 16H18V41H47L42 57H18V96Z"/>
+            <path d="M64 0H82V75L87 80H101L106 75V0H124V83L111 96H77L64 83Z"/>
+            <path d="M136 96V0H183L196 13V47L185 58L200 96H180L167 61H154V96ZM154 16V45H173L178 40V21L173 16Z"/>
+            <path d="M209 96V0H226L253 56V0H270V96H253L226 40V96Z"/>
+            <path fill="#ff803c" d="M278 96L301 0H323L346 96H327L312 24L297 96Z"/>
+            <path fill="#ffb052" d="M312 61L320 82L312 94L304 82Z"/>
+            <path d="M367 0H400L413 13V32H395V21L390 16H376L371 21V75L376 80H390L395 75V64H413V83L400 96H367L353 82V14Z"/>
+            <path d="M424 0H474V16H442V39H470V55H442V80H474V96H424Z"/>
+          </svg>
+        </h1>
+        <p class="tagline">躲开弹幕，拾取晶石，搭配三把武器。<br>坚持到第 <strong>8</strong> 分钟，迎战熔炉之主。</p>
         <div class="title-actions">
-          <button type="button" id="btn-start" class="btn primary big">开始游戏 <span aria-hidden="true">▶</span></button>
+          <button type="button" id="btn-start" class="btn primary big">开始游戏</button>
           <button type="button" id="btn-auto" class="btn ghost big">AI 自动演示 <small>4×</small></button>
         </div>
         <div class="title-meta-row">
@@ -77,7 +82,7 @@
           <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 选择强化</span>
           <span><kbd>Esc</kbd> 暂停</span>
         </div>
-        <div class="version">v0.2.0 · 横屏触控 / 键盘 · 仅手动完整对局计入最高分</div>
+        <div class="version">v0.2.0　 /　仅完整手动对局计入最高分</div>
       </div>
     </section>
 

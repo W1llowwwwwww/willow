@@ -1,5 +1,5 @@
 /*
- * willow · a small survivors-like game demo
+ * Furnace · a small survivors-like game demo
  * ------------------------------------------------------------------
  * 唯一数值来源（Single Source of Truth）
  *  - 网页游戏：index.html 直接加载本文件
@@ -14,8 +14,8 @@
 
   const CONFIG = {
     meta: {
-      title: 'willow',
-      titleEn: 'WILLOW',
+      title: 'Furnace',
+      titleEn: 'FURNACE',
       tagline: '一个自己做的类幸存者小游戏，初版 Demo。',
       version: '0.2.0',
       balanceTag: 'B2.0',

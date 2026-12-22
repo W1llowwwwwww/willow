@@ -1,5 +1,5 @@
 /* ==========================================================================
-   willow · UI
+   Furnace · UI
    ========================================================================== */
 :root {
   --bg: #07080f;
@@ -342,6 +342,62 @@ kbd {
 }
 button { touch-action: manipulation; }
 .title-inner { margin-block: auto; }
+#screen-title {padding-inline:8vw;}
+.title-inner .wordmark {width:min(41vw,78vh,620px);margin:clamp(14px,3vh,34px) 0 0;color:#fff3df;}
+.wordmark svg {display:block;width:100%;}
+#screen-title .eyebrow {display:flex;align-items:center;gap:14px;font-size:14px;letter-spacing:.36em;color:#ff995b;}
+#screen-title .eyebrow::before {content:'';width:26px;height:2px;background:currentColor;}
+#screen-title .eyebrow span {font:600 11px/1 'Segoe UI',sans-serif;letter-spacing:.28em;color:#b7a99e;}
+#screen-title .title-actions,#screen-title .title-meta-row {width:min(40vw,440px);}
+#screen-title .title-actions {display:grid;grid-template-columns:1.15fr 1fr;gap:12px;}
+#screen-title .btn {min-width:0;padding-inline:5px;border-radius:7px;font-size:clamp(14px,1.4vw,18px);letter-spacing:1px;}
+#screen-title .primary {background:linear-gradient(110deg,#ffb561,#ff8040);border-color:#ffb572;box-shadow:0 5px 24px #ff752326;}
+#screen-title .primary:hover {filter:brightness(1.12);}
+#screen-title .title-meta-row {justify-content:space-between;gap:6px; border:0;margin-top:18px;padding:0;}
+#screen-title .volume-control input {width:min(9vw,112px);}
+#screen-title .howto {font-size:12px;gap:14px;}
+#screen-title .version {color:#918e9e;font-size:11px;}
+@media(max-height:540px),(max-width:850px){
+  #screen-title .title-actions,#screen-title .title-meta-row {width:45vw;}
+  #screen-title .title-meta-row {margin-top:10px;}
+  #screen-title .volume-control,#screen-title .high-score {font-size:12px;}
+  #screen-title .eyebrow {font-size:11px;gap:8px;}
+  #screen-title .tagline {font-size:clamp(12px,1.8vw,15px);line-height:1.6;}
+  #screen-title .version {display:none;}
+}
+.title-inner {width:min(640px,56vw);}
+.title-inner .eyebrow {color:#ffd194;letter-spacing:.23em;font-size:13px;}
+.tagline strong {color:#ffd194;}
+.title-actions .primary {min-width:190px;}
+.title-actions .ghost {background:#141423d9;}
+.title-meta-row {width:fit-content;border-top:1px solid #ffcf922b;padding-top:17px;margin-top:25px;}
+.high-score,.volume-control,.howto {font-size:14px;color:#c1bbcf;}
+.high-score {color:#ffd194;}
+.version {color:#9991a9;font-size:12px;}
+.stat small,.end-stat small,.upgrade-foot,.hud-hint {color:#bbb3c8;}
+.upcard {border-top:3px solid var(--c);}
+.upcard .card-detail {color:#dbd4e5;}
+.upcard .card-key {color:var(--c);}
+.bar span,.bar.xp span {font-size:12px;}
+.bar.xp {height:16px;}
+.hud-top {background:linear-gradient(#060611ba,transparent);padding-bottom:10px;}
+@media (min-height:541px) {
+  .upcard .card-desc {font-size:16px;}
+  .upcard .card-detail {font-size:14px;}
+  .upcard {min-height:320px;}
+  .title-actions .btn {min-height:58px;}
+}
+@media (max-width:1000px), (max-height:540px) {
+  .title-actions .btn {min-width:0;font-size:14px;padding:12px;}
+  .title-meta-row {gap:10px;margin-top:12px;padding-top:8px;}
+  .volume-control input {width:85px;}
+  .version {margin-top:8px;}
+  .tagline {font-size:14px;}
+}
+@media (pointer:coarse) {
+  .howto span {display:none;}
+  .howto::after {content:'拖动摇杆移动　·　轻触卡片升级';}
+}
 .upgrade-inner { max-height: 94vh; overflow-y: auto; padding: 8px; }
 .card-detail { padding-right: 26px; }
 @media (max-height: 540px) and (orientation: landscape) {
@@ -363,4 +419,42 @@ button { touch-action: manipulation; }
   .upcard .card-desc,.upcard .card-detail {font-size:11px;line-height:1.4;margin-top:4px;padding:0;}
   #toast {top:24%;}
   .panel {padding:14px;}
+}
+
+#screen-title .title-meta-row {border-top:1px solid #ffcf9226;padding-top:12px;}
+@media (max-width:1350px) {
+  .hud-bottom .slots.passives .s-name {display:none;}
+  .hud-bottom .slots .slot {height:32px;padding:0 6px;gap:4px;}
+  .hud-bottom .slots {gap:4px;}
+}
+@media (max-width:900px) {
+  .hud-bottom .slot .s-name,.hud-bottom .hud-hint {display:none;}
+}
+.end-actions,.panel-actions {position:sticky;bottom:0;padding:10px 0;background:#10111e;z-index:3;justify-content:center;}
+@media (max-height:700px) and (orientation:landscape) {
+  .end-panel,.pause-panel {padding:14px 18px;}
+  .end-grid {grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0;}
+  .end-stat {padding:6px 9px;gap:1px;}
+  .end-stat b {font-size:18px;}
+  .end-actions,.panel-actions,.pause-stats,.pause-volume {margin-top:10px;}
+  .end-head h2,.pause-panel h2 {font-size:24px;margin:0 0 4px;}
+  .end-head .eyebrow,.pause-panel .eyebrow {display:none;}
+  .end-head .muted,.pause-panel .muted {font-size:12px;line-height:1.45;}
+  .end-actions .btn,.panel-actions .btn {min-width:0;padding:9px 12px;font-size:13px;}
+  .end-note {margin-top:5px;}
+}
+@media (max-height:540px) and (orientation:landscape) {
+  .upcard .card-key {display:none;}
+  .upcard .card-detail {padding-top:6px;margin-top:7px;}
+  .upgrade-sub {margin-bottom:12px;}
+  .end-stat {flex-direction:row;align-items:center;justify-content:space-between;}
+  .end-stat b {font-size:15px;}
+  .end-build-list {gap:4px;}
+  .end-build-list .slot {height:27px;}
+  .end-panel {padding-block:9px;}
+  .end-panel .section-label {display:none;}
+  .end-grid {margin:8px 0;}
+  .end-actions {margin-top:4px;padding:6px 0;}
+  .end-note {margin-top:0;text-align:center;}
+  #screen-title .title-meta-row {padding-top:6px;}
 }

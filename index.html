@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="willow —— 一个自己做的类幸存者小游戏，初版 Demo。打开浏览器就能玩。">
+  <title>willow · 类幸存者小游戏 Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" aria-label="willow 游戏画面"></canvas>
+    <div id="vignette"></div>
+
+    <!-- ============================ HUD ============================ -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="level-badge"><span id="hud-level">1</span><small>LEVEL</small></div>
+          <div class="bars">
+            <div class="bar hp" id="hp-bar"><div id="hp-fill" class="fill"></div><span id="hp-text">100 / 100</span></div>
+            <div class="bar xp"><div id="xp-fill" class="fill"></div><span id="xp-text">0 / 8</span></div>
+          </div>
+        </div>
+        <div class="hud-center">
+          <div id="hud-time" class="timer">00:00</div>
+          <div id="hud-phase" class="phase">开局</div>
+          <div id="bossbar" class="bossbar hidden">
+            <div class="bossline"><span id="boss-name">熔炉之主</span><span id="boss-pct">100%</span></div>
+            <div class="bosstrack"><div id="boss-fill"></div></div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="stat"><small>击杀</small><b id="hud-kills">0</b></div>
+          <div class="stat"><small>秒伤 / 3s</small><b id="hud-dps">0</b></div>
+          <div class="hud-controls">
+            <div class="speed-seg" id="speed-seg">
+              <button type="button" data-speed="1" class="active">1×</button>
+              <button type="button" data-speed="2">2×</button>
+              <button type="button" data-speed="4">4×</button>
+            </div>
+            <button type="button" id="btn-pause" class="icon-btn" title="暂停 / 继续 (Esc)">❚❚</button>
+          </div>
+        </div>
+      </div>
+      <div id="auto-badge" class="hidden">AI 自动演示中 · 移动或拖动摇杆接管</div>
+      <div id="toast"><div id="toast-title" class="toast-title"></div><div id="toast-sub" class="toast-sub"></div></div>
+      <div class="hud-bottom">
+        <div id="hud-weapons" class="slots"></div>
+        <div class="hud-hint">WASD / 方向键移动 · 武器自动攻击 · 升级三选一</div>
+        <div id="hud-passives" class="slots passives"></div>
+      </div>
+    </div>
+
+    <!-- ============================ 标题 ============================ -->
+    <section id="screen-title" class="screen">
+      <div class="title-inner">
+        <div class="eyebrow">个人游戏 Demo · SURVIVORS</div>
+        <h1 class="logo">willow</h1>
+        <div class="logo-en">A SMALL SURVIVORS DEMO</div>
+        <p class="tagline">拾取经验，搭配三把武器，击败第 8 分钟降临的熔炉之主。</p>
+        <div class="tag-cards">
+          <div class="tag-card"><b>8–10'</b><span>单局时长</span></div>
+          <div class="tag-card"><b>4 + 6</b><span>武器 × 被动</span></div>
+          <div class="tag-card"><b>8'</b><span>首领战</span></div>
+        </div>
+        <div class="title-actions">
+          <button type="button" id="btn-start" class="btn primary big">开始游戏 <span aria-hidden="true">▶</span></button>
+          <button type="button" id="btn-auto" class="btn ghost big">AI 自动演示 <small>4×</small></button>
+        </div>
+        <div class="title-meta-row">
+          <div id="high-score" class="high-score">最高分：—</div>
+          <label class="volume-control">音量 <input id="volume" type="range" min="0" max="100" value="70" aria-label="音效音量"><span id="volume-value">70%</span></label>
+        </div>
+        <div class="howto">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 移动</span>
+          <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 选择强化</span>
+          <span><kbd>Esc</kbd> 暂停</span>
+        </div>
+        <div class="version">v0.2.0 · 横屏触控 / 键盘 · 仅手动完整对局计入最高分</div>
+      </div>
+    </section>
+
+    <!-- ============================ 升级三选一 ============================ -->
+    <section id="screen-upgrade" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="upgrade-title">
+      <div class="upgrade-inner">
+        <div class="eyebrow">LEVEL UP</div>
+        <h2 id="upgrade-title">升级 · 选择一项强化</h2>
+        <p class="upgrade-sub" id="upgrade-sub">选择后继续战斗</p>
+        <div id="upgrade-cards" class="cards"></div>
+        <div class="upgrade-foot">按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 或点击卡牌选择</div>
+      </div>
+    </section>
+
+    <!-- ============================ 暂停 ============================ -->
+    <section id="screen-pause" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="panel pause-panel">
+        <div class="eyebrow">PAUSED</div>
+        <h2 id="pause-title">已暂停</h2>
+        <p class="muted">喘口气，再继续。</p>
+        <div id="pause-stats" class="pause-stats"></div>
+        <div class="panel-actions">
+          <button type="button" id="btn-resume" class="btn primary">继续战斗 <small>Esc</small></button>
+          <button type="button" id="btn-restart" class="btn ghost">重新开始</button>
+          <button type="button" id="btn-to-title" class="btn ghost">返回标题</button>
+        </div>
+        <label class="volume-control pause-volume">音量 <input id="pause-volume" type="range" min="0" max="100" value="70" aria-label="暂停菜单音效音量"><span id="pause-volume-value">70%</span></label>
+      </div>
+    </section>
+
+    <div id="touch-controls" class="hidden" aria-hidden="true">
+      <div id="joystick" class="joystick"><div id="joystick-knob" class="joystick-knob"></div></div>
+    </div>
+
+    <!-- ============================ 结算 ============================ -->
+    <section id="screen-end" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="end-title">
+      <div class="panel end-panel" id="end-panel" data-result="victory">
+        <div class="end-head">
+          <div class="eyebrow" id="end-eyebrow">RUN COMPLETE</div>
+          <h2 id="end-title">试炼完成</h2>
+          <p class="muted" id="end-sub"></p>
+        </div>
+        <div id="end-stats" class="end-grid"></div>
+        <div class="section-label">终局构筑</div>
+        <div id="end-build" class="end-build-list"></div>
+        <div class="end-actions">
+          <button type="button" id="btn-again" class="btn primary">再来一局</button>
+          <button type="button" id="btn-replay-seed" class="btn ghost">同种子重开</button>
+          <button type="button" id="btn-end-title" class="btn ghost">返回标题</button>
+          <button type="button" id="btn-export-json" class="btn ghost">导出本局遥测 JSON</button>
+          <button type="button" id="btn-export-csv" class="btn ghost">导出逐秒 CSV</button>
+        </div>
+        <div class="end-note" id="end-note">每局数据都会记录种子，可用于复现与平衡分析。</div>
+      </div>
+    </section>
+
+    <div id="rotate-hint">请横屏游玩（或使用桌面端浏览器）</div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="engine.js"></script>
+  <script src="bot.js"></script>
+  <script src="renderer.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

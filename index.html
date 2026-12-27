@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Furnace —— 一个自己做的类幸存者小游戏，初版 Demo。打开浏览器就能玩。">
+  <meta name="description" content="Furnace · 走位躲弹，淬火吸晶，搭配三把武器，迎战熔炉之主。">
   <title>Furnace · 类幸存者小游戏 Demo</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <div id="app">
@@ -25,9 +25,15 @@
         <div class="hud-center">
           <div id="hud-time" class="timer">00:00</div>
           <div id="hud-phase" class="phase">开局</div>
+          <div id="forge-status" class="hidden">
+            <svg viewBox="0 0 24 24" aria-hidden="true" id="forge-arrow"><path d="M3 3 22 12 3 21 7 12Z" fill="currentColor"/></svg>
+            <span id="forge-caption"></span>
+            <b id="forge-time"></b>
+            <i id="forge-fill"></i>
+          </div>
           <div id="bossbar" class="bossbar hidden">
             <div class="bossline"><span id="boss-name">熔炉之主</span><span id="boss-pct">100%</span></div>
-            <div class="bosstrack"><div id="boss-fill"></div></div>
+            <div class="bosstrack"><div id="boss-fill"></div><div id="nova-ticks"></div></div>
           </div>
         </div>
         <div class="hud-right">
@@ -44,10 +50,16 @@
         </div>
       </div>
       <div id="auto-badge" class="hidden">AI 自动演示中 · 移动或拖动摇杆接管</div>
+      <button id="quench" type="button" aria-label="淬火，空格键" aria-keyshortcuts="Space">
+        <span class="q-icon">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><use id="skill-icon" href="#ico-gather"/></svg>
+        </span>
+        <span class="q-label"><span id="skill-name">聚能</span><small id="quench-time"></small></span>
+      </button>
       <div id="toast"><div id="toast-title" class="toast-title"></div><div id="toast-sub" class="toast-sub"></div></div>
       <div class="hud-bottom">
         <div id="hud-weapons" class="slots"></div>
-        <div class="hud-hint">WASD / 方向键移动 · 武器自动攻击 · 升级三选一</div>
+        <div class="hud-hint">WASD 移动 · 空格淬火</div>
         <div id="hud-passives" class="slots passives"></div>
       </div>
     </div>
@@ -68,10 +80,30 @@
             <path d="M424 0H474V16H442V39H470V55H442V80H474V96H424Z"/>
           </svg>
         </h1>
-        <p class="tagline">躲开弹幕，拾取晶石，搭配三把武器。<br>坚持到第 <strong>8</strong> 分钟，迎战熔炉之主。</p>
+        <p class="tagline">躲开弹幕，拾取晶石，搭配三把武器。<br>生存第 <strong>8</strong> 分钟迎战首领 · 突围限时 <strong id="rush-minutes"></strong> 分钟</p>
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+          <defs>
+            <g id="ico-gather" fill="currentColor">
+              <path d="M16 2 29 9V19L16 30 3 19V9Z M16 5 6 11V18L16 26 26 18V11Z" fill-rule="evenodd"/>
+              <path d="M16 8 21 16 16 23 11 16Z"/>
+            </g>
+            <g id="ico-dash" fill="currentColor">
+              <path d="M5 5H12L20 16 6 27H0L13 16Z M16 5H23L31 16 17 27H10L24 16Z"/>
+            </g>
+            <g id="ico-riposte" fill="currentColor">
+              <path d="M16 1 20 10 29 4 23 14 32 17 22 20 27 29 16 23 5 29 10 20 0 17 9 14 3 4 12 10Z M16 10 11 16 16 21 21 16Z" fill-rule="evenodd"/>
+            </g>
+          </defs>
+        </svg>
+        <div class="forge-choice">
+          <div class="cores" id="cores" role="group" aria-label="选择本局炉芯"><span>炉芯</span></div>
+          <p id="core-hint" aria-live="polite"></p>
+        </div>
         <div class="title-actions">
-          <button type="button" id="btn-start" class="btn primary big">开始游戏</button>
-          <button type="button" id="btn-auto" class="btn ghost big">AI 自动演示 <small>4×</small></button>
+          <button type="button" id="btn-start" class="btn primary big">普通生存</button>
+          <button type="button" id="btn-rush" class="btn ghost big" title="限时四波 · 武器进化与波间工坊">百炼突围</button>
+          <button type="button" id="btn-trial" class="btn ghost big">首领挑战</button>
+          <button type="button" id="btn-auto" class="btn ghost big" title="AI 自动演示 4×">AI 演示</button>
         </div>
         <div class="title-meta-row">
           <div id="high-score" class="high-score">最高分：—</div>
@@ -80,9 +112,49 @@
         <div class="howto">
           <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 移动</span>
           <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 选择强化</span>
+          <span><kbd>空格</kbd> 淬火</span>
           <span><kbd>Esc</kbd> 暂停</span>
         </div>
-        <div class="version">v0.2.0　 /　仅完整手动对局计入最高分</div>
+        <div class="version">v0.6.0　 /　百炼突围 · 四波战斗，波间锻造，武器进化</div>
+      </div>
+    </section>
+
+    <section id="screen-trial" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="trial-title">
+      <div class="trial-inner">
+        <div class="eyebrow">BOSS RUSH</div>
+        <h2 id="trial-title">首领挑战</h2>
+        <p id="trial-intro"></p>
+        <div id="trial-builds"></div>
+        <button type="button" id="trial-back" class="btn ghost">返回标题 <small>Esc</small></button>
+      </div>
+    </section>
+
+    <section id="screen-rush" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rush-title">
+      <div class="rush-wrap">
+        <div class="eyebrow">THE GAUNTLET</div>
+        <h2 id="rush-title">百炼突围</h2>
+        <p id="rush-intro"></p>
+        <div id="rush-routes"></div>
+        <div class="rush-foot"><button type="button" id="rush-back" class="btn ghost">返回标题 <small>Esc</small></button>
+          <span id="rush-help"></span></div>
+      </div>
+    </section>
+
+    <section id="screen-shop" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <div class="rush-wrap">
+        <div class="shop-header">
+          <div><div id="wave-recap"></div><h2 id="shop-title">波间工坊</h2></div>
+          <div id="shop-ore" aria-live="polite"></div>
+        </div>
+        <div id="shop-plan"></div>
+        <div id="shop-items"></div>
+        <div class="shop-foot">
+          <div><b id="next-title"></b><p id="shop-help">再次点击可撤回，剩余铁料带入下一波。</p></div>
+          <div class="shop-actions">
+            <button type="button" id="shop-suggest" class="btn ghost">推荐搭配</button>
+            <button type="button" id="shop-go" class="btn primary"></button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -92,7 +164,14 @@
         <div class="eyebrow">LEVEL UP</div>
         <h2 id="upgrade-title">升级 · 选择一项强化</h2>
         <p class="upgrade-sub" id="upgrade-sub">选择后继续战斗</p>
+        <div id="upgrade-kit"></div>
+        <div id="rush-progress" class="hidden"></div>
         <div id="upgrade-cards" class="cards"></div>
+        <div id="forge-actions" class="hidden">
+          <span id="forge-stock"></span>
+          <button type="button" id="btn-reforge" aria-keyshortcuts="R"></button>
+          <span id="forge-info" aria-live="polite"></span>
+        </div>
         <div class="upgrade-foot">按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 或点击卡牌选择</div>
       </div>
     </section>
@@ -102,7 +181,7 @@
       <div class="panel pause-panel">
         <div class="eyebrow">PAUSED</div>
         <h2 id="pause-title">已暂停</h2>
-        <p class="muted">喘口气，再继续。</p>
+        <p class="muted" id="quench-guide"></p>
         <div id="pause-stats" class="pause-stats"></div>
         <div class="panel-actions">
           <button type="button" id="btn-resume" class="btn primary">继续战斗 <small>Esc</small></button>
@@ -142,10 +221,10 @@
     <div id="rotate-hint">请横屏游玩（或使用桌面端浏览器）</div>
   </div>
 
-  <script src="config.js"></script>
-  <script src="engine.js"></script>
-  <script src="bot.js"></script>
-  <script src="renderer.js"></script>
-  <script src="main.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/bot.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

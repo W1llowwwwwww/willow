@@ -39,7 +39,7 @@
    *  - 近战流派（持有光环 / 星轨）：主动进入武器射程，但保持在接触距离外
    *  - 所有流派：用「最近接近点」预测躲弹幕；顺路吃经验；平滑转向
    */
-  function move(state) {
+  function move(state, options) {
     const p = state.player;
     const weapons = state.weapons;
 
@@ -85,6 +85,7 @@
     }
 
     const prev = dirMemory.get(state);
+    const forge = options && options.pursueForge && p.hp >= p.maxHp * .4 ? state.forge : null;
     let bestAng = 0, bestScore = -1e9;
 
     for (let k = 0; k < DIR_N; k++) {
@@ -149,6 +150,11 @@
       }
 
       if (pickPower > 0) score += pickPower * (c * ux + s * uy);
+      if (forge) {
+        // 优先往圈内移动，贴脸与弹幕威胁仍能覆盖目标吸引力。
+        const dist = Math.hypot(cx-forge.x,cy-forge.y);
+        score -= Math.max(0, dist - CONFIG.forge.radius * .55) / LOOK;
+      }
 
       // 首领战：必须贴近到能持续输出的位置，而不是一路逃跑
       if (boss) {
@@ -169,7 +175,13 @@
     }
 
     dirMemory.set(state, bestAng);
-    return { x: Math.cos(bestAng), y: Math.sin(bestAng) };
+    // 三种策略共享相同操作规则。红血时发现近身敌弹才动用淬火。
+    const danger = state.nova && (state.nova.detonate - state.tick) * CONFIG.rules.fixedStep <= CONFIG.cores[state.core].duration / 2 &&
+      Engine.inNova(p, state.nova);
+    const quench = state.tick + 1 >= state.quench.readyTick && (danger || (p.hp < p.maxHp * 0.25 &&
+      p.iframe <= 0 && state.eShots.some(sh => !sh.dead &&
+        (sh.x - p.x) ** 2 + (sh.y - p.y) ** 2 <= (p.r + sh.r + 18) ** 2)));
+    return { x: Math.cos(bestAng), y: Math.sin(bestAng), quench };
   }
 
   /* ============================ 升级评分 ============================ */
@@ -235,7 +247,8 @@
 
   function estimateDps(L, state) {
     const st = CONFIG.stats;
-    const might = 1 + st.mightPerLevel * (L.passives.might || 0) + st.magnetMight * L.passives.magnet;
+    const might = 1 + st.mightPerLevel * (L.passives.might || 0) + st.magnetMight * L.passives.magnet +
+      (state.rush && state.rush.overdrive ? CONFIG.rush.overdriveMight : 0);
     const haste = 1 + st.hastePerLevel * (L.passives.haste || 0);
     let total = 0;
     for (const id in L.weapons) {
@@ -247,7 +260,8 @@
 
   function survivalUtility(L, state) {
     const st = CONFIG.stats;
-    const maxHp = CONFIG.player.maxHp + st.vigorHpPerLevel * (L.passives.vigor || 0);
+    const maxHp = CONFIG.player.maxHp + st.vigorHpPerLevel * (L.passives.vigor || 0) -
+      (state.rush && state.rush.overdrive ? CONFIG.rush.overdriveHp : 0);
     const armor = st.armorPerLevel * (L.passives.armor || 0);
     const ehp = maxHp * (1 + armor / st.armorK); // EHP = HP / (1 - A/(A+K)) = HP * (A+K)/K
     const move = 1 + st.swiftPerLevel * (L.passives.swift || 0);
@@ -298,7 +312,45 @@
     return best.opt;
   }
 
+  // 可选的锻台路线。只有初始三张都没有武器时才花印，消耗后再比较新旧候选。
+  function prepareChoices(run, policy) {
+    const state = run.state;
+    const first = run.getChoices();
+    if (state.reforged || !state.reserve || policy === 'random' ||
+      first.some(o=>o.kind.startsWith('weapon'))) return first;
+    const rating = opts => Math.max(...scoreOptions(state,opts).map(s=>policy==='dps' ? s.dpsGain : s.score));
+    const prior = rating(first);
+    if (run.reforge() && prior >= rating(state.pendingChoices)) run.reforge();
+    return state.pendingChoices;
+  }
+
+  // 固定购买次序使不同路线在相同预算下可比较。随机策略仅随机选卡。
+  function shop(run,policy) {
+    const s=run.state, a=s.rush, cfg=CONFIG.rush;
+    const stock=run.stock();
+    let left=a.ore;
+    const cart=[];
+    function add(id) {
+      const item=stock.find(o=>o.id===id && o.available);
+      if (item && item.cost<=left && !cart.includes(id)) {
+        cart.push(id); left-=item.cost;
+      }
+    }
+    if (policy!=='dps' && s.player.hp<s.player.maxHp*.5) add('repair');
+    if (s.weapons[a.id].level<cfg.evolveLevel) add('primary');
+    if (s.passives[cfg.routes[a.id].catalyst]<cfg.catalystLevel) add('catalyst');
+    add('dart');
+    if (policy==='dps' || s.player.hp>s.player.maxHp*.8) add('overdrive');
+    add('primary'); add('armor');
+    if (s.player.maxHp-s.player.hp>=cfg.heal/2) add('repair');
+    // 保持原有购物优先级，仅用最后一间工坊的余料购买一次性防震炉盾。
+    add('ward');
+    return cart;
+  }
+
   return {
+    shop: shop,
+    prepareChoices: prepareChoices,
     move: move,
     choose: choose,
     scoreOptions: scoreOptions,

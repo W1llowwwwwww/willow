@@ -5,7 +5,7 @@
  *  - 浏览器：new EmberEngine.Run({ seed, fx: true })
  *  - Node ：const { Run } = require('../js/engine.js')
  *
- * 所有随机行为都来自 this._rand()（由 seed 决定），其余随机只用于视觉，
+ * 战斗使用种子随机序列，锻台用相同种子和序号单独派生方向。视觉随机不参与判定，
  * 因此给定 seed + 输入序列 + 升级选择，模拟结果可完全复现。
  */
 (function (root, factory) {
@@ -114,6 +114,13 @@
         seed: this.seed,
         time: 0,
         tick: 0,
+        core: Object.prototype.hasOwnProperty.call(CONFIG.cores, options.core) ? options.core : CONFIG.defaultCore,
+        trial: null, rush: null, timeLimit: CONFIG.rules.maxTime, waveOffset: 0,
+        quench: { readyTick: 0, untilTick: 0, aimX: 0, aimY: -1, dashLeft: 0, armed: false },
+        quenchLog: [],
+        nova: null, novaIndex: 0, novaLog: [],
+        forge: null, forgeIndex: 0, stamps: 0, forgeLog: [],
+        reserve: null, original: null, reforged: false, hasReforged: false,
         ended: false,
         result: null,
         endTime: 0,
@@ -147,6 +154,8 @@
           byWeapon: {},
           damageBySource: {},
           shotsBurned: 0,
+          quenchShots: 0, quenchGems: 0,
+          counters: 0,
           lastHitSource: null,
           bossSpawnTime: null, bossDownTime: null, eliteSpawnTime: null
         }
@@ -154,10 +163,159 @@
       CONFIG.weapons.forEach(function (w) {
         s.stats.byWeapon[w.id] = { dmg: 0, kills: 0 };
       });
+      s.stats.byWeapon.riposte = { dmg: 0, kills: 0 };
       CONFIG.passives.forEach(function (p) { s.passives[p.id] = 0; });
       this.state = s;
       this._recompute();
       this._addWeapon(CONFIG.rules.startingWeapon, 1);
+      if (options.rush && options.trial) throw new Error('不能同时进入两种挑战');
+      if (options.trial) this._startTrial(options.trial);
+      if (options.rush) this._startRush(options.rush);
+    }
+
+    // 突围的波次、锻造和进化都使用战斗时间，选卡和整备期间冻结。
+    _startRush(id) {
+      const cfg = CONFIG.rush, s = this.state;
+      if (!Object.hasOwn(cfg.routes,id)) throw new Error('未知突围路线');
+      this.eventIndex = CONFIG.events.length;
+      s.timeLimit = cfg.waves.reduce((sum,w)=>sum+w.duration,0);
+      s.rush = {id, wave:-1, start:0, deadline:0, ore:0, spent:0, shop:false, log:[],
+        evolved:false, evolvedAt:null, triggers:0, pulses:0, overdrive:false,
+        ward:false, wardUsed:false};
+      this._addWeapon(CONFIG.rules.startingWeapon,cfg.dartLevel);
+      this._addWeapon(id,cfg.weaponLevel);
+      s.player.level = cfg.dartLevel + cfg.weaponLevel;
+      s.player.xpNeed = xpNeed(s.player.level);
+      this._recompute();
+      this._beginWave();
+    }
+
+    _beginWave() {
+      const cfg = CONFIG.rush, s = this.state, a = s.rush, p = s.player;
+      const w = cfg.waves[++a.wave];
+      a.shop = false;
+      a.start = s.tick;
+      a.deadline = a.start + Math.round(w.duration / CONFIG.rules.fixedStep);
+      a.initialKills = s.stats.kills;
+      a.initialElites = s.stats.eliteKills;
+      s.spawnBudget = 0;
+      s.waveOffset = w.scaling - s.time;
+      if (w.special) this._spawnEnemy(w.special,p.x,p.y-cfg.specialDistance);
+      const phase = this._rand()*TAU;
+      for (let i=0;i<w.opening;i++) {
+        const angle = phase + TAU*i/w.opening;
+        this._spawnEnemy(this._waveEnemy(w),p.x+Math.cos(angle)*cfg.openingDistance,p.y+Math.sin(angle)*cfg.openingDistance);
+      }
+      this._notice('第 ' + (a.wave+1) + ' 波 · ' + w.name,w.hint);
+    }
+
+    _waveEnemy(wave) {
+      const wk = weightedKeys(wave.weights);
+      let r = this._rand() * wk.total;
+      for (const id of wk.keys) {
+        r -= wave.weights[id];
+        if (r <= 0) return id;
+      }
+      return wk.keys[wk.keys.length-1];
+    }
+
+    waveReward() {
+      const cfg = CONFIG.rush, s = this.state, a = s.rush;
+      if (!a || a.wave === cfg.waves.length-1) return 0;
+      return cfg.baseOre + Math.min(cfg.maxKillOre,Math.floor((s.stats.kills-a.initialKills)/cfg.killsPerOre))
+        + (s.stats.eliteKills-a.initialElites)*cfg.eliteOre;
+    }
+
+    _endWave() {
+      const s = this.state, a = s.rush;
+      const earned = this.waveReward();
+      a.ore += earned;
+      a.shop = true;
+      a.log.push({wave:a.wave+1,kills:s.stats.kills-a.initialKills,earned,before:a.ore});
+      // 未捡晶石保留原位，避免在切换界面时连续弹出多次升级。
+      s.enemies.length = s.shots.length = s.eShots.length = 0;
+    }
+
+    // 每项每波最多一份，购物篮在结账时一次校验，失败不扣料。
+    stock() {
+      const s = this.state, a = s.rush, cfg = CONFIG.rush;
+      if (!a || !a.shop || s.ended || s.player.pendingLevelUps) return [];
+      const catalyst = cfg.routes[a.id].catalyst;
+      const canLevel = id=>s.weapons[id].level < WEAPON_BY_ID[id].levels.length;
+      const available = {
+        primary:canLevel(a.id), catalyst:s.passives[catalyst]<PASSIVE_BY_ID[catalyst].max,
+        dart:canLevel(CONFIG.rules.startingWeapon), armor:s.passives.armor<PASSIVE_BY_ID.armor.max,
+        repair:s.player.hp<s.player.maxHp, overdrive:!a.overdrive && s.player.maxHp>cfg.overdriveHp,
+        ward:a.wave===cfg.waves.length-2
+      };
+      return Object.keys(cfg.prices).filter(id=>id!=='ward'||available.ward)
+        .map(id=>({id,cost:cfg.prices[id],available:available[id]}));
+    }
+
+    previewHealth(items) {
+      const s=this.state, a=s.rush, cfg=CONFIG.rush;
+      if (!a?.shop) return null;
+      const gain=items.includes('catalyst') && cfg.routes[a.id].catalyst==='vigor' ? CONFIG.stats.vigorHpPerLevel : 0;
+      const maxHp=s.player.maxHp + gain - (items.includes('overdrive') ? cfg.overdriveHp : 0);
+      const start=Math.min(maxHp,s.player.hp+gain);
+      const repair=Math.min(maxHp-start,cfg.heal);
+      return {hp:start+(items.includes('repair') ? repair : 0),maxHp,repair};
+    }
+
+    nextWave(items) {
+      const s = this.state, a = s.rush, cfg = CONFIG.rush, p = s.player;
+      const stock = this.stock();
+      if (!stock.length || !Array.isArray(items) || new Set(items).size!==items.length) return false;
+      const cart = stock.filter(it=>it.available && items.includes(it.id));
+      const cost = cart.reduce((n,it)=>n+it.cost,0);
+      if (cart.length!==items.length || cost>a.ore) return false;
+      a.ore -= cost;
+      a.spent += cost;
+      Object.assign(a.log[a.log.length-1],{items:cart.map(it=>it.id),cost,after:a.ore});
+      if (items.includes('primary')) s.weapons[a.id].level++;
+      if (items.includes('dart')) s.weapons[CONFIG.rules.startingWeapon].level++;
+      if (items.includes('armor')) this._gainPassive('armor');
+      if (items.includes('catalyst')) this._gainPassive(cfg.routes[a.id].catalyst);
+      if (items.includes('overdrive')) {
+        a.overdrive = true;
+        p.maxHp -= cfg.overdriveHp;
+        p.hp = Math.min(p.hp,p.maxHp);
+      }
+      if (items.includes('repair')) this._heal(cfg.heal);
+      if (items.includes('ward')) a.ward = true;
+      this._beginWave();
+      this._recompute();
+      return true;
+    }
+
+    _gainPassive(id) {
+      const s = this.state;
+      s.passives[id]++;
+      if (id === 'vigor') {
+        s.player.maxHp += CONFIG.stats.vigorHpPerLevel;
+        this._heal(CONFIG.stats.vigorHpPerLevel);
+      }
+    }
+
+    // 挑战从零开始计时。直接套用首领波次和预设构筑，不运行前八分钟。
+    _startTrial(id) {
+      const cfg = CONFIG.trial, s = this.state, p = s.player;
+      const kit = cfg.builds.find(b => b.id === id);
+      if (!kit) throw new Error('未知挑战构筑');
+      const ev = CONFIG.events.find(evt => CONFIG.enemies[evt.enemy].boss);
+      this.eventIndex = CONFIG.events.length;
+      s.trial = id;
+      s.timeLimit = cfg.limit;
+      s.waveOffset = ev.t;
+      this._addWeapon(CONFIG.rules.startingWeapon, cfg.dartLevel);
+      for (const w of kit.weapons) this._addWeapon(w, cfg.secondaryLevel);
+      Object.assign(s.passives, cfg.passives);
+      p.level = Object.values(s.weapons).reduce((n,w)=>n+w.level,0)
+        + Object.values(s.passives).reduce((n,lv)=>n+lv,0);
+      p.xpNeed = xpNeed(p.level);
+      p.hp = p.maxHp = CONFIG.player.maxHp + CONFIG.stats.vigorHpPerLevel * s.passives.vigor;
+      this._recompute();
+      this._spawnEnemy(ev.enemy, p.x, p.y-ev.dist);
     }
 
     /* ------------------------- 基础访问 ------------------------- */
@@ -168,12 +326,22 @@
     _recompute() {
       const s = this.state;
       const st = CONFIG.stats;
-      const might = 1 + st.mightPerLevel * s.passives.might + st.magnetMight * s.passives.magnet;
+      const a = s.rush, cfg = CONFIG.rush;
+      if (a && !a.evolved && s.weapons[a.id].level >= cfg.evolveLevel &&
+          s.passives[cfg.routes[a.id].catalyst] >= cfg.catalystLevel) {
+        a.evolved = true;
+        a.evolvedAt = s.tick;
+        this._notice('进化 · ' + cfg.routes[a.id].name, cfg.routes[a.id].hint);
+        this._fx({kind:'forge',x:s.player.x,y:s.player.y,r:CONFIG.forge.radius});
+      }
+      const might = 1 + st.mightPerLevel * s.passives.might + st.magnetMight * s.passives.magnet +
+        (a && a.overdrive ? cfg.overdriveMight : 0);
       const haste = 1 + st.hastePerLevel * s.passives.haste;
       const armor = st.armorPerLevel * s.passives.armor;
       const speed = CONFIG.player.speed * (1 + st.swiftPerLevel * s.passives.swift);
       const pickupRadius = CONFIG.player.pickupRadius * (1 + st.magnetPerLevel * s.passives.magnet);
       s.derived = {
+        magneticGuard: s.hasReforged && s.weapons.orbit && s.weapons.chain ? CONFIG.forge.magneticGuard : 0,
         might: might,
         haste: haste,
         armor: armor,
@@ -194,6 +362,35 @@
 
     _fx(obj) {
       if (this.fxOn) this.state.fx.push(obj);
+    }
+
+    // 限时锻台。激活、进度和超时均以逻辑帧为准，离开后保留进度。
+    _updateForge() {
+      const s = this.state, cfg = CONFIG.forge, step = CONFIG.rules.fixedStep;
+      if (s.trial || s.rush) return;
+      const at = cfg.times[s.forgeIndex];
+      if (!s.forge && at !== undefined && s.tick >= Math.round(at / step)) {
+        const a = TAU * mulberry32((s.seed ^ Math.imul(++s.forgeIndex, 0x9e3779b1)) >>> 0)();
+        s.forge = {
+          x:s.player.x + Math.cos(a)*cfg.distance, y:s.player.y + Math.sin(a)*cfg.distance,
+          start:s.tick, expires:s.tick + Math.round(cfg.lifetime / step),
+          progress:0, required:Math.round(cfg.hold / step), inside:false
+        };
+      }
+      const f = s.forge;
+      if (!f) return;
+      f.inside = (f.x-s.player.x)**2 + (f.y-s.player.y)**2 <= cfg.radius**2;
+      if (f.inside) f.progress++;
+      const complete = f.progress >= f.required;
+      if (!complete && s.tick < f.expires) return;
+      s.forgeLog.push({ index:s.forgeIndex, start:f.start, end:s.tick, x:f.x, y:f.y,
+        heldFrames:f.progress, complete });
+      s.forge = null;
+      if (complete) {
+        s.stamps++;
+        this._fx({kind:'forge',x:f.x,y:f.y,r:cfg.radius});
+        this._notice('炉印 +1', '升级时可重铸一批强化卡');
+      }
     }
 
     /* ------------------------- 升级选项 ------------------------- */
@@ -236,20 +433,34 @@
 
       const choices = picked.map(function (o) { return decorateChoice(s, o); });
       s.pendingChoices = choices;
+      // 在同次洗牌的尾部取备用卡。候选不足时保留部分原卡，不重复收费。
+      if (s.stamps > 0 && arr.length > picked.length) {
+        const fresh = arr.slice(picked.length, picked.length * 2);
+        s.reserve = fresh.map(o => decorateChoice(s, o)).concat(choices.slice(fresh.length));
+        s.original = choices;
+      }
       return choices;
+    }
+
+    reforge() {
+      const s = this.state;
+      if (s.ended || !s.pendingChoices || !s.reserve || !s.player.pendingLevelUps) return false;
+      if (!s.reforged) {
+        if (s.stamps < 1) return false;
+        s.stamps--;
+        s.reforged = true;
+        s.hasReforged = true;
+      }
+      s.pendingChoices = s.pendingChoices === s.original ? s.reserve : s.original;
+      return true;
     }
 
     applyChoice(choiceOrKey) {
       const s = this.state;
       if (!s.pendingChoices) return false;
-      let opt = choiceOrKey;
-      if (typeof choiceOrKey === 'string') {
-        opt = null;
-        for (let i = 0; i < s.pendingChoices.length; i++) {
-          if (s.pendingChoices[i].key === choiceOrKey) { opt = s.pendingChoices[i]; break; }
-        }
-      }
-      if (!opt || opt.key === undefined) return false;
+      const key = typeof choiceOrKey === 'string' ? choiceOrKey : choiceOrKey && choiceOrKey.key;
+      const opt = s.pendingChoices.find(o => o.key === key);
+      if (!opt) return false;
 
       const p = s.player;
       if (opt.kind === 'weapon-new') {
@@ -265,11 +476,7 @@
       } else if (opt.kind === 'passive') {
         const def = PASSIVE_BY_ID[opt.id];
         if (!def || s.passives[opt.id] >= def.max) return false;
-        s.passives[opt.id] += 1;
-        if (opt.id === 'vigor') {
-          p.maxHp = CONFIG.player.maxHp + CONFIG.stats.vigorHpPerLevel * s.passives.vigor;
-          this._heal(CONFIG.stats.vigorHpPerLevel);
-        }
+        this._gainPassive(opt.id);
       } else if (opt.kind === 'heal') {
         this._heal(p.maxHp * 0.30);
       } else {
@@ -278,6 +485,9 @@
 
       s.choiceLog.push({
         t: Math.round(s.time * 100) / 100,
+        offered: s.reforged ? [...new Set([...s.original,...s.reserve].map(o=>o.key))] : s.pendingChoices.map(o=>o.key),
+        reforged: s.reforged, usedReserve: s.reforged && s.pendingChoices === s.reserve,
+        pages: s.reforged ? [s.original.map(o=>o.key), s.reserve.map(o=>o.key)] : null,
         key: opt.key,
         kind: opt.kind,
         id: opt.id,
@@ -286,15 +496,97 @@
       });
       s.player.pendingLevelUps = Math.max(0, s.player.pendingLevelUps - 1);
       s.pendingChoices = null;
+      s.original = s.reserve = null;
+      s.reforged = false;
+      const previousPadding = s.derived.magneticGuard;
       this._recompute();
+      if (!previousPadding && s.derived.magneticGuard) {
+        this._notice('磁轨激活', '星轨与雷火共鸣，接触伤害降低 ' + Math.round(s.derived.magneticGuard*100) + '%');
+      }
       return true;
+    }
+
+    // 只在固定步开始时响应输入。道具仍走正常飞行、拾取与升级流程。
+    _quench() {
+      const s = this.state, p = s.player, q = s.quench, cfg = CONFIG.cores[s.core];
+      if (s.tick < q.readyTick) return;
+      q.readyTick = s.tick + Math.round(cfg.cooldown / CONFIG.rules.fixedStep);
+      q.untilTick = s.tick + Math.round(cfg.duration / CONFIG.rules.fixedStep);
+      const near = obj => (obj.x - p.x) ** 2 + (obj.y - p.y) ** 2 <= cfg.radius ** 2;
+      let shots = 0, gems = 0;
+      if (s.core === 'dash') {
+        q.dashLeft = Math.round(cfg.dashTime / CONFIG.rules.fixedStep);
+        q.dx = q.aimX * cfg.distance / q.dashLeft;
+        q.dy = q.aimY * cfg.distance / q.dashLeft;
+      } else if (s.core === 'riposte') {
+        q.armed = true;
+      } else {
+        for (const sh of s.eShots) {
+          if (sh.dead || !near(sh)) continue;
+          sh.dead = true;
+          shots++;
+          this._fx({ kind: 'burn', x: sh.x, y: sh.y });
+        }
+        for (const g of s.pickups) {
+          if (g.taken || g.pulled || !near(g)) continue;
+          g.pulled = true;
+          gems++;
+        }
+      }
+      s.stats.shotsBurned += shots;
+      s.stats.quenchShots += shots;
+      s.stats.quenchGems += gems;
+      s.quenchLog.push({ tick: s.tick, shots, gems });
+      this._fx({ kind: 'quench', x: p.x, y: p.y, r: cfg.radius, gems, shots });
+    }
+
+    _counter() {
+      const s = this.state, p = s.player, cfg = CONFIG.cores.riposte;
+      if (s.ended || !s.quench.armed || s.tick >= s.quench.untilTick) return;
+      s.quench.armed = false;
+      s.stats.counters++;
+      const damage = cfg.damage + cfg.perLevel * p.level;
+      this._fx({kind: 'counter', x:p.x, y:p.y, r:cfg.radius});
+      for (const e of s.enemies) {
+        if (!e.dead && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 <= (cfg.radius + e.r) ** 2) {
+          this._damageEnemy(e, damage, 'riposte');
+          if (s.ended) return;
+        }
+      }
+    }
+
+    // 每个血线只排一次，爆发伤害连跨多段时按顺序预警。
+    _updateNova() {
+      const s = this.state, p = s.player, cfg = CONFIG.nova;
+      if (s.nova && s.tick >= s.nova.detonate) {
+        const ring = s.nova;
+        const inside = inNova(p, ring);
+        // 已躲开、淬火中和受击无敌期间不消耗炉盾。护盾不抵挡接触或弹幕。
+        const outcome = !inside ? 'evaded' : s.tick < s.quench.untilTick ? 'quenched'
+          : p.iframe > 0 ? 'iframe' : s.rush?.ward ? 'ward' : 'hit';
+        if (outcome === 'ward') {
+          s.rush.ward = false;
+          s.rush.wardUsed = true;
+        }
+        s.novaLog.push({ tick: s.tick, outcome });
+        s.nova = null;
+        this._fx({ kind: 'impact', x: ring.x, y: ring.y, outcome });
+        if (outcome === 'hit') this._hurtPlayer(cfg.damage, 'boss-nova');
+        if (outcome === 'quenched') this._counter();
+      }
+      if (s.ended || s.nova || s.novaIndex >= cfg.thresholds.length) return;
+      const boss = s.enemies.find(e => e.isBoss && !e.dead);
+      if (!boss || boss.hp > boss.maxHp * cfg.thresholds[s.novaIndex]) return;
+      s.novaIndex++;
+      s.nova = { x: boss.x, y: boss.y, start: s.tick,
+        detonate: s.tick + Math.round(cfg.delay / CONFIG.rules.fixedStep) };
     }
 
     /* ------------------------- 主更新 ------------------------- */
 
     update(dt, input) {
       const s = this.state;
-      if (s.ended) return;
+      if (s.ended || (s.rush && s.rush.shop)) return;
       if (s.player.pendingLevelUps > 0) return;
       if (!(dt > 0)) return;
       if (dt > 0.05) dt = 0.05;
@@ -309,19 +601,31 @@
       let ix = input && input.x ? input.x : 0;
       let iy = input && input.y ? input.y : 0;
       const il = Math.sqrt(ix * ix + iy * iy);
+      const q = s.quench;
+      if (il > 0) { q.aimX = ix / il; q.aimY = iy / il; }
+      if (s.tick >= q.untilTick) q.armed = false;
+      if (input && input.quench) this._quench();
       if (il > 1) { ix /= il; iy /= il; }
-      p.x += ix * s.derived.speed * dt;
-      p.y += iy * s.derived.speed * dt;
+      if (q.dashLeft > 0) {
+        this._fx({kind:'trail', x:p.x, y:p.y});
+        p.x += q.dx; p.y += q.dy; q.dashLeft--;
+      } else {
+        p.x += ix * s.derived.speed * dt;
+        p.y += iy * s.derived.speed * dt;
+      }
 
       this._updateSpawns(dt);
       this._updateWeapons(dt);
       if (!s.ended) this._updateShots(dt);
+      if (!s.ended && s.flags.bossSpawned) this._updateNova();
       if (!s.ended) this._updateEnemies(dt);
       if (!s.ended) this._updateEnemyShots(dt);
+      if (!s.ended) this._updateForge();
       if (!s.ended) this._updatePickups(dt);
       this._cleanup();
       this._sampleTimeline();
-      if (!s.ended && s.time >= CONFIG.rules.maxTime) this._end('timeout');
+      if (!s.ended && s.rush && s.tick>=s.rush.deadline && s.rush.wave<CONFIG.rush.waves.length-1) this._endWave();
+      if (!s.ended && s.tick >= Math.round(s.timeLimit / CONFIG.rules.fixedStep)) this._end('timeout');
       if (s.ended && !s.summary) this._end(s.result || 'timeout');
     }
 
@@ -330,6 +634,7 @@
       if (s.ended && s.summary) return;
       s.ended = true;
       s.result = result;
+      s.nova = null;
       s.endTime = s.time;
       s.summary = this.getSummary();
     }
@@ -348,7 +653,7 @@
         this._notice(ev.label, ev.sub || '');
       }
 
-      const wave = waveAt(s.time);
+      const wave = s.rush ? CONFIG.rush.waves[s.rush.wave] : waveAt(s.time + s.waveOffset);
       let rate = wave.rate;
       if (s.flags.bossSpawned && !s.flags.bossDead) rate *= CONFIG.rules.bossRateMul;
       s.spawnBudget += rate * dt;
@@ -356,15 +661,10 @@
       while (s.spawnBudget >= 1) {
         s.spawnBudget -= 1;
         if (s.enemies.length >= CONFIG.rules.maxEnemies) continue;
-        const wk = weightedKeys(wave.weights);
-        let r = this._rand() * wk.total;
-        let type = wk.keys[wk.keys.length - 1];
-        for (let i = 0; i < wk.keys.length; i++) {
-          r -= wave.weights[wk.keys[i]];
-          if (r <= 0) { type = wk.keys[i]; break; }
-        }
+        const type = this._waveEnemy(wave);
         const ang = this._rand() * TAU;
-        const dist = CONFIG.rules.spawnMin + this._rand() * (CONFIG.rules.spawnMax - CONFIG.rules.spawnMin);
+        const area = s.rush ? CONFIG.rush : CONFIG.rules;
+        const dist = area.spawnMin + this._rand() * (area.spawnMax - area.spawnMin);
         this._spawnEnemy(type, s.player.x + Math.cos(ang) * dist, s.player.y + Math.sin(ang) * dist);
       }
     }
@@ -372,8 +672,8 @@
     _spawnEnemy(typeId, x, y) {
       const s = this.state;
       const def = CONFIG.enemies[typeId];
-      const hpMul = def.scales ? hpMultAt(s.time) : 1;
-      const dmgMul = def.scales ? dmgMultAt(s.time) : 1;
+      const hpMul = def.scales ? hpMultAt(s.time + s.waveOffset) : 1;
+      const dmgMul = def.scales ? dmgMultAt(s.time + s.waveOffset) : 1;
       if (this.fxOn && def.boss) {
         this._notice(def.name + ' 降临', '击败首领即可完成试炼');
       }
@@ -428,6 +728,7 @@
     _updateWeapons(dt) {
       const s = this.state, p = s.player;
       const might = s.derived.might, haste = s.derived.haste;
+      const evolution = s.rush && s.rush.evolved ? s.rush.id : null;
 
       // 1) 灰烬飞刃：直线弹道
       const dartW = s.weapons.dart;
@@ -484,6 +785,20 @@
               if (s.ended) return;
             }
           }
+          if (evolution === 'halo') {
+            const spec = CONFIG.rush.routes.halo;
+            if (++s.rush.pulses % spec.every === 0) {
+              s.rush.triggers++;
+              const radius = st.radius*spec.radius;
+              this._fx({kind:'surge',x:p.x,y:p.y,r:radius});
+              for (const e of s.enemies) {
+                if (!e.dead && (e.x-p.x)**2+(e.y-p.y)**2 <= (radius+e.r)**2) {
+                  this._damageEnemy(e,st.dmg*might*spec.damage,'halo');
+                  if (s.ended) return;
+                }
+              }
+            }
+          }
           // 光环脉冲焚尽少量进入范围的敌方弹幕
           let burned = 0;
           for (let i = 0; i < s.eShots.length && burned < st.burnMax; i++) {
@@ -505,11 +820,13 @@
       if (orbitW) {
         const def = WEAPON_BY_ID.orbit;
         const st = def.levels[orbitW.level - 1];
-        const theta = s.time * st.omega;
-        for (let k = 0; k < st.count; k++) {
-          const a = theta + (k * TAU) / st.count;
-          const ox = p.x + Math.cos(a) * st.radius;
-          const oy = p.y + Math.sin(a) * st.radius;
+        const inner = evolution==='orbit' ? CONFIG.rush.routes.orbit : null;
+        for (let k = 0; k < st.count+(inner ? inner.count : 0); k++) {
+          const extra = k >= st.count;
+          const ring = extra ? inner : st;
+          const a = s.time*ring.omega + ((extra ? k-st.count : k)*TAU)/ring.count;
+          const ox = p.x + Math.cos(a) * ring.radius;
+          const oy = p.y + Math.sin(a) * ring.radius;
           for (let i = 0; i < s.enemies.length; i++) {
             const e = s.enemies[i];
             if (e.dead || e.orbitCd > 0) continue;
@@ -517,7 +834,8 @@
             const rr = def.orbRadius + e.r;
             if (dx * dx + dy * dy <= rr * rr) {
               e.orbitCd = st.hitCd / haste;
-              this._damageEnemy(e, st.dmg * might, 'orbit');
+              if (extra) s.rush.triggers++;
+              this._damageEnemy(e, st.dmg * might * (extra ? inner.damage : 1), 'orbit');
               if (s.ended) return;
             }
           }
@@ -555,7 +873,15 @@
             }
             cur = next;
           }
-          this._fx({ kind: 'chain', pts: pts, color: def.color });
+          if (evolution==='chain' && !first.dead) {
+            s.rush.triggers++;
+            this._damageEnemy(first,st.dmg*might*CONFIG.rush.routes.chain.damage,'chain');
+            first.silentUntil = s.tick + Math.round(CONFIG.rush.routes.chain.silence / CONFIG.rules.fixedStep);
+            if (pts.length===2) pts.push({x:p.x,y:p.y});
+            pts.push({x:first.x,y:first.y});
+          }
+          this._fx({ kind: 'chain', pts: pts, color: evolution==='chain' ? '#caa0ff' : def.color });
+          if (s.ended) return;
         }
       }
     }
@@ -660,7 +986,7 @@
         }
 
         // 近战接触伤害
-        if (!def.ranged) {
+        if (!def.ranged && !(s.tick < e.silentUntil)) {
           const cdx = p.x - e.x, cdy = p.y - e.y;
           const rr = e.r + p.r + 2;
           if (cdx * cdx + cdy * cdy <= rr * rr && e.atkCd <= 0) {
@@ -760,8 +1086,11 @@
 
     _hurtPlayer(raw, source) {
       const s = this.state, p = s.player;
-      if (s.ended || p.iframe > 0) return;
-      const dmg = Math.max(1, raw * (1 - s.derived.damageReduction));
+      if (s.ended) return;
+      if (s.tick < s.quench.untilTick) { this._counter(); return; }
+      if (p.iframe > 0) return;
+      const guard = source && source.startsWith('melee:') ? s.derived.magneticGuard : 0;
+      const dmg = Math.max(1, raw * (1 - s.derived.damageReduction) * (1 - guard));
       p.hp -= dmg;
       if (p.hp < 0) p.hp = 0;
       p.iframe = CONFIG.player.iframeSeconds + CONFIG.stats.armorGuardFrames * CONFIG.rules.fixedStep * s.passives.armor;
@@ -853,6 +1182,8 @@
           t: s.nextSampleTime,
           level: p.level,
           hp: Math.round(p.hp),
+          quenchUses: s.quenchLog.length,
+          stamps: s.stamps,
           maxHp: Math.round(p.maxHp),
           kills: s.stats.kills,
           enemies: s.enemies.length,
@@ -901,6 +1232,23 @@
         healed: Math.round(s.stats.healed),
         xpCollected: s.stats.xpCollected,
         shotsBurned: s.stats.shotsBurned,
+        quenchUses: s.quenchLog.length,
+        forges: s.forgeLog.filter(f=>f.complete).length,
+        reforges: s.choiceLog.filter(c=>c.reforged).length,
+        reservePicks: s.choiceLog.filter(c=>c.usedReserve).length,
+        magneticGuard: s.derived.magneticGuard,
+        stamps: s.stamps,
+        core: s.core, counters: s.stats.counters,
+        trial: s.trial,
+        rush: s.rush ? {route:s.rush.id, wave:s.rush.wave+1, evolvedAt:s.rush.evolvedAt,
+          triggers:s.rush.triggers, ore:s.rush.ore, spent:s.rush.spent, overdrive:s.rush.overdrive,
+          wardBought:s.rush.ward || s.rush.wardUsed, wardUsed:s.rush.wardUsed} : null,
+        counterDamage: Math.round(s.stats.byWeapon.riposte.dmg),
+        quenchShots: s.stats.quenchShots, quenchGems: s.stats.quenchGems,
+        novaHits: s.novaLog.filter(evt => evt.outcome === 'hit').length,
+        novaParries: s.novaLog.filter(evt => evt.outcome === 'quenched').length,
+        novaEvades: s.novaLog.filter(evt => evt.outcome === 'evaded').length,
+        novaCount: s.novaLog.length,
         weapons: weapons,
         passives: passives,
         bossSpawnTime: s.stats.bossSpawnTime,
@@ -911,6 +1259,22 @@
         buildLabel: this.buildLabel()
       };
     }
+  }
+
+  // 仅计算最近的震荡边界，供 HUD 和画面使用，不改变移动或碰撞。
+  function novaExit(p, ring) {
+    if (!inNova(p,ring)) return null;
+    const dx=p.x-ring.x, dy=p.y-ring.y;
+    const dist=Math.hypot(dx,dy);
+    const inward=dist-CONFIG.nova.inner <= CONFIG.nova.outer-dist;
+    const direction=inward ? -1 : 1;
+    return {inward,x:direction*dx/dist,y:direction*dy/dist};
+  }
+
+  function inNova(p, ring) {
+    if (!ring) return false;
+    const d2 = (p.x - ring.x) ** 2 + (p.y - ring.y) ** 2;
+    return d2 >= CONFIG.nova.inner ** 2 && d2 <= CONFIG.nova.outer ** 2;
   }
 
   /* ------------------------- 选项装饰 ------------------------- */
@@ -963,6 +1327,8 @@
 
   return {
     Run: Run,
+    inNova: inNova,
+    novaExit: novaExit,
     xpNeed: xpNeed,
     hpMultAt: hpMultAt,
     dmgMultAt: dmgMultAt,

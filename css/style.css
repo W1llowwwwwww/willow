@@ -458,3 +458,321 @@ button { touch-action: manipulation; }
   .end-note {margin-top:0;text-align:center;}
   #screen-title .title-meta-row {padding-top:6px;}
 }
+
+/* 淬火保留在右手拇指区，键盘与触屏显示相同的冷却进度。 */
+#quench {
+  --charge:100%; --q:var(--tone, #8cf5ec);
+  position:absolute; right:28px; bottom:80px; pointer-events:auto; touch-action:none;
+  display:flex; align-items:center; gap:10px; cursor:pointer; text-align:left;
+  padding:6px 14px 6px 7px; border-radius:32px 12px 12px 32px;
+  border:1px solid #76ece65c; color:var(--q); background:#0c1926ed;
+  box-shadow:0 4px 18px #0006, inset 0 0 14px #3baba920;
+}
+.q-icon {
+  width:46px; height:46px; border-radius:50%; display:grid; place-items:center;
+  background:conic-gradient(var(--q) var(--charge), #ffffff14 0);
+}
+.q-icon svg {width:calc(100% - 5px); height:calc(100% - 5px); padding:6px; border-radius:50%; background:#123340;}
+.q-label {font-size:14px; font-weight:800; line-height:1.4; letter-spacing:1px;}
+.q-label small {display:block; color:#e8fbff; font-size:11px; font-variant-numeric:tabular-nums;}
+#quench.guarded {--q:white; background:#086961; box-shadow:0 0 25px #7cf8e759;}
+#quench.guarded .q-icon {background:#94ffeb;}
+#quench.cooling {border-color:#ffffff24; background:#0a0f1cce; cursor:default;}
+#quench.cooling svg {opacity:.76; background:#142135;}
+#quench.cooling .q-label {color:#b6c4d7;}
+#quench:focus-visible {outline:2px solid white; outline-offset:3px;}
+#quench[aria-disabled=false]:hover {border-color:var(--q);}
+.bosstrack {position:relative;}
+#nova-ticks {position:absolute; inset:0; pointer-events:none;}
+#nova-ticks i {position:absolute;top:0;bottom:0;width:3px;background:#301721c9;border-left:1px solid #fff4babb;}
+#hud.nova #toast,#hud.nova #auto-badge {display:none;}
+#hud.nova .phase {color:#ff9281;font-weight:800;letter-spacing:0;background:#180f19e6;border-radius:5px;}
+#hud.nova .phase.safe {color:#94ffdd;}
+@media (pointer:coarse) {
+  #quench {right:34px;bottom:38px;flex-direction:column;border-radius:50%;width:94px;height:94px;gap:1px;justify-content:center;padding:0;}
+  #quench .q-label {font-size:12px;letter-spacing:0;}
+  #quench small {display:inline-block;margin-left:4px;}
+  #quench .q-icon {width:52px;height:52px;}
+  .howto::after {content:'左手摇杆移动　·　右手淬火　·　轻触选卡';}
+}
+@media (max-height:540px) {
+  #auto-badge {top:auto;bottom:12px;font-size:10px;padding:3px 6px;}
+  #toast {width:max-content;padding:5px 12px;}
+  #toast .toast-title {font-size:14px;letter-spacing:1px;}
+  #hud.nova .phase {font-size:11px;}
+  #quench-guide {font-size:11px;}
+}
+@media (max-height:400px) and (pointer:coarse) {
+  #quench {bottom:22px;right:26px;width:80px;height:80px;}
+  #quench .q-icon {width:42px;height:42px;}
+  .joystick {bottom:18px;left:24px;width:104px;height:104px;}
+}
+.forge-choice {width:min(40vw,440px);margin-top:20px;}
+.cores {display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px;align-items:center;}
+.cores > span {color:#e6daca;font-size:14px;margin-right:6px;letter-spacing:2px;}
+.cores button {
+  padding:0;display:flex;justify-content:center;align-items:center;gap:7px;height:40px;
+  font-size:14px;font-weight:650;letter-spacing:1px;color:#e1dfec;
+  border-radius:6px;border:1px solid #ffffff30;background:#121422;cursor:pointer;
+}
+.cores button:hover,.cores button:focus-visible,.cores button[aria-pressed=true] {
+  color:var(--tone);border-color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,#0c0e18);
+}
+.cores svg {width:20px;height:20px;flex:none;color:var(--tone);}
+#core-hint {font-size:13px;line-height:1.5;margin:8px 0 0;color:#c3c2d1;min-height:1.5em;}
+#screen-title .title-actions {margin-top:20px;}
+#quench {border-color:color-mix(in srgb,var(--tone) 48%,transparent);}
+@media (max-height:650px) {
+  .forge-choice {margin-top:14px;}
+  #screen-title .howto,#screen-title .version,#screen-title .title-actions {margin-top:14px;}
+}
+@media (max-height:540px),(max-width:850px) {
+  .forge-choice {width:45vw;}
+  .cores {gap:5px;}
+  .cores button {font-size:12px;gap:4px;height:34px;}
+  .cores svg {width:16px;height:16px;}
+  .cores > span {font-size:12px;margin-right:0;}
+  #core-hint {font-size:11px;margin-top:4px;}
+}
+@media (max-height:420px) and (orientation:landscape) {
+  #screen-title .title-inner {padding-block:8px;}
+  #screen-title .wordmark {margin-top:8px;width:min(40vw,74vh);}
+  #screen-title .tagline {line-height:1.4;margin-top:6px;}
+  .forge-choice,#screen-title .title-actions,#screen-title .title-meta-row {margin-top:8px;}
+  #screen-title .volume-control {gap:4px;}
+  #screen-title .volume-control span {min-width:28px;}
+}
+@media (max-height:340px) {
+  #screen-title .eyebrow {display:none;}
+  #screen-title .wordmark {margin-top:0;}
+}
+#screen-title .title-actions {grid-template-columns:1.32fr 1.1fr 1fr;gap:8px;}
+#screen-title .title-actions .btn {white-space:nowrap;letter-spacing:0;}
+#screen-title #btn-trial {border-color:#f5b07482;color:#ffce91;background:#311f19a6;}
+#screen-title #btn-trial:hover {border-color:#ffb75e;background:#40281b;}
+.trial-inner {width:min(900px,94vw);max-height:96vh;text-align:center;overflow:auto;padding:12px;}
+.trial-inner h2 {font-size:clamp(24px,4.5vh,40px);margin:7px 0;}
+#trial-intro {margin:0 0 24px;color:#c9c8d8;font-size:15px;}
+#trial-builds {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.trial-build {
+  display:flex;flex-direction:column;gap:12px;align-items:stretch;padding:24px;cursor:pointer;
+  text-align:left;border:1px solid #ffffff2e;border-top:3px solid var(--tone);border-radius:16px;
+  background:linear-gradient(145deg,#202335,#0e101a);color:#fff2df;
+}
+.trial-build:focus-visible,.trial-build:hover {border-color:var(--tone);background:linear-gradient(145deg,#303448,#111420);}
+.trial-top {display:flex;justify-content:space-between;align-items:center;gap:4px;color:var(--tone);font-size:20px;}
+.trial-icons {display:flex;gap:10px;margin-top:14px;}
+.trial-icons span {width:40px;aspect-ratio:1;display:grid;place-items:center;font-size:20px;font-weight:800;border:1px solid currentColor;border-radius:10px;}
+.trial-weapons {font-size:15px;font-weight:700;}
+.trial-tip {font-size:14px;line-height:1.7;color:#c2c1d4;padding-bottom:10px;}
+.trial-best {margin-top:auto;color:var(--tone);font-size:14px;font-weight:700;border-top:1px solid #ffffff20;padding-top:12px;}
+#trial-back {margin-top:24px;}
+@media(max-width:900px),(max-height:540px){
+  #screen-title .title-actions {gap:6px;}
+  .trial-inner {padding:5px;}
+  #trial-builds {gap:8px;}
+  .trial-build {padding:14px;gap:8px;}
+  .trial-top {font-size:16px;}
+  .trial-tip,.trial-best,.trial-weapons {font-size:12px;line-height:1.4;padding-bottom:0;}
+  .trial-best {padding-top:8px;}
+  .trial-icons {margin:0;gap:6px;}
+  .trial-icons span {font-size:15px;width:28px;border-radius:6px;}
+  #trial-back {margin-top:10px;padding:8px 16px;}
+  #trial-intro {font-size:13px;margin-bottom:12px;}
+  .trial-inner .eyebrow {display:none;}
+  .trial-inner h2 {margin:2px 0;}
+}
+@media (pointer:coarse) {
+  .trial-top kbd,#trial-back small {display:none;}
+}
+@media(max-width:650px) {
+  #screen-title .title-actions .btn {padding:10px 1px;font-size:12px;}
+  .trial-build {padding:10px;}
+  .trial-icons span {width:25px;}
+  #core-hint {min-height:3em;}
+}
+@media(max-height:400px) {
+  .level-badge small {display:none;}
+  .level-badge #hud-level {font-size:18px;}
+  .hud-bottom .hud-hint {display:none;}
+  .trial-inner h2 {font-size:21px;}
+}
+.trial-build:active {transform:translateY(1px);}
+.trial-inner #trial-back {min-width:130px;}
+
+/* 普通局限时锻台 */
+#forge-status {
+  display:flex; align-items:center; justify-content:center; gap:10px; position:relative;
+  padding:7px 12px 9px; margin:7px auto 0; color:#ffda95; background:#211421eb;
+  border:1px solid #feaf5966; border-radius:8px; overflow:hidden;
+  font-size:13px; font-weight:650; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+#forge-status.inside {color:#9effda; border-color:#77f9c388; background:#0c2425eb;}
+#forge-arrow {width:16px;height:16px;}
+#forge-status.inside #forge-arrow {visibility:hidden;width:0;}
+#forge-fill {position:absolute;bottom:0;left:0;height:3px;background:currentColor;}
+#hud.forging #hud-phase {font-size:12px;letter-spacing:1px;}
+#hud.forging #auto-badge {top:auto;bottom:72px;}
+#upgrade-kit {margin:-10px 0 20px;color:#c9c0cf;font-size:14px;}
+#forge-actions {display:flex;align-items:center;justify-content:center;gap:16px;margin:18px auto 0;font-size:13px;}
+#forge-stock {color:#ffcf8f;font-weight:750;}
+#forge-info {color:#c9c0cf;}
+#btn-reforge {cursor:pointer;padding:10px 24px;background:#311f1d;color:#ffd695;
+  border:1px solid #ffb26399;font-size:14px;border-radius:7px;font-weight:750;}
+#btn-reforge:hover,#btn-reforge:focus-visible {background:#472a1f;border-color:#ffbd6e;}
+#btn-reforge:disabled {opacity:.5;cursor:default;}
+@media(max-height:650px){
+  #upgrade-kit {margin:0 0 10px;font-size:12px;}
+  #forge-actions {margin-top:10px;gap:10px;}
+  #btn-reforge {padding:8px 18px;}
+  .upgrade-foot {margin-top:12px;}
+}
+@media(max-height:540px){
+  #forge-status {padding:4px 6px 6px;gap:5px;font-size:11px;margin-top:3px;}
+  #hud.forging #hud-phase {font-size:10px;letter-spacing:0;}
+  #hud.forging #auto-badge {bottom:10px;}
+  #forge-arrow {width:12px;height:12px;}
+  #upgrade-kit {font-size:11px;margin-bottom:6px;}
+  #btn-reforge {font-size:12px;padding:7px 14px;}
+  #forge-actions {font-size:11px;margin-top:7px;}
+  .upgrade-sub {margin-bottom:4px;}
+}
+@media (min-height:541px) and (min-width:760px) and (max-width:980px) {
+  .cards {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+}
+
+/* 百炼突围。标题保留原来的字标、炉芯和按钮区宽度。 */
+#screen-title .title-actions {grid-template-columns:1.1fr 1.1fr 1fr .85fr;gap:7px}
+#core-hint {text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:680px) {
+  #screen-title .tagline {font-size:11px;letter-spacing:0}
+  #screen-end .end-actions {gap:6px}
+  #screen-end .end-actions .btn {padding:8px;font-size:11px}
+}
+@media(max-height:350px) {
+  #screen-end .chip {padding:3px 6px;gap:4px}
+  #screen-end .end-grid {margin:5px 0;gap:4px}
+  #screen-end .end-stat {padding:4px 6px}
+  #screen-end .end-note {line-height:1.35}
+  #screen-end .end-head h2 {font-size:20px}
+}
+#screen-title .title-actions .btn {min-width:0;padding-inline:3px;font-size:clamp(12px,1.34vw,16px)}
+#screen-title #btn-rush {background:linear-gradient(140deg,#562e1d,#281917);color:#ffce97;border-color:#ff995caa}
+#screen-title #btn-rush:hover {border-color:#ffbc78;box-shadow:0 0 22px #ff97411c}
+#hud.rush .phase {font-size:13px;letter-spacing:.05em;white-space:nowrap}
+#rush-progress {font-size:13px;margin:-10px auto 14px;font-weight:700}
+#screen-rush,#screen-shop {padding:12px;background:radial-gradient(ellipse at 50% 100%,#401e1abe,#080915ef 77%);overflow:auto}
+.rush-wrap {width:min(910px,95vw);text-align:center;margin:auto;color:#fff2df}
+.rush-wrap h2 {font-size:clamp(26px,5vh,40px);letter-spacing:.12em;margin:7px 0;line-height:1.15}
+.rush-wrap .eyebrow {font-size:11px;letter-spacing:.35em;color:#ffb56e}
+#rush-intro,.rush-foot,#shop-help {color:#c7c2d0;font-size:14px;line-height:1.6}
+#rush-intro {margin:10px auto 24px}
+#rush-routes,#shop-items {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#rush-routes button,#shop-items button {position:relative;cursor:pointer;overflow:hidden;color:#fff2df;
+  font:inherit;line-height:1.35;border:1px solid #ffffff27;border-radius:14px;text-align:left;
+  background:linear-gradient(145deg,#212235,#10111d);transition:border-color .18s,transform .18s}
+#rush-routes button {display:flex;flex-direction:column;align-items:center;padding:20px;gap:10px;
+  border-top:3px solid var(--tone);text-align:center;
+  background:radial-gradient(circle at 50% 23%,color-mix(in srgb,var(--tone) 15%,transparent),transparent 47%),linear-gradient(155deg,#1f1f2e,#0e0f1c)}
+#rush-routes button:hover,#rush-routes button:focus-visible,#shop-items button:enabled:hover,#shop-items button:focus-visible {border-color:var(--tone);transform:translateY(-2px);outline:0}
+.route-no {position:absolute;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;
+  font:bold 12px var(--font-num);color:var(--tone);letter-spacing:.12em}
+.rush-wrap kbd {color:#cbc4cf;font-size:11px}
+.emblem {display:block;width:clamp(88px,16vh,136px);color:var(--tone);filter:drop-shadow(0 0 15px color-mix(in srgb,var(--tone) 30%,transparent))}
+#rush-routes b {font-size:26px;letter-spacing:.12em}
+#rush-routes strong {font-size:14px;color:var(--tone)}
+.route-note {font-size:14px;color:#c9c5d2;line-height:1.7;padding-bottom:8px;text-wrap:pretty}
+.launch {width:100%;margin-top:auto;border-top:1px solid #ffffff20;padding-top:13px;color:var(--tone);font-weight:700;font-size:14px}
+.rush-foot,.shop-foot,.shop-header {display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.rush-foot,.shop-foot {margin-top:20px}
+.shop-header h2 {margin:5px 0 0;font-size:clamp(25px,4.5vh,37px)}
+#wave-recap {font-size:14px;color:#ffb374;font-weight:600}
+#shop-ore,.price {display:inline-flex;gap:6px;align-items:center;color:#ffce87;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#shop-ore b {font-size:32px}
+.ore-icon {width:1.25em;height:1.25em}
+#shop-ore svg {width:28px;height:28px}
+#shop-plan {text-align:left;border-top:1px solid #ffffff20;border-bottom:1px solid #ffffff20;
+  margin:18px 0;padding:12px 2px;font-size:15px;font-weight:650}
+#shop-items {gap:12px}
+#shop-items button {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px 10px;padding:16px 18px}
+.shop-icon {display:grid;place-items:center;font-size:18px;color:var(--tone);border:1px solid currentColor;
+  border-radius:9px;width:36px;height:36px;font-weight:800;background:#0c0e1b88}
+#shop-items b {font-size:17px}
+#shop-items .shop-desc {grid-column:1/3;color:#d1cbd4;font-size:13px}
+#shop-items kbd {justify-self:end}
+#shop-items button[aria-pressed=true] {border-color:#75f5d2;background:linear-gradient(120deg,#173934,#141d2a);box-shadow:inset 0 0 0 1px #75f5d244}
+#shop-items button[aria-pressed=true] .price {color:#91f4da}
+#shop-items button:disabled {opacity:.51;cursor:default}
+#shop-help {margin:3px 0 0;font-size:13px}
+#shop-go {min-width:160px}
+.shop-actions {display:flex;gap:8px;flex-shrink:0;white-space:nowrap}
+#shop-suggest:disabled {opacity:.5;cursor:default}
+#shop-items [data-item=ward] {
+  grid-column:1/-1; grid-template-columns:auto auto 1fr auto auto;
+  grid-template-areas:"icon name desc cost key";padding-block:10px;
+  background:linear-gradient(110deg,#14312e,#101925);border-color:#80f2d966
+}
+#shop-items [data-item=ward] .shop-icon {grid-area:icon}
+#shop-items [data-item=ward] b {grid-area:name}
+#shop-items [data-item=ward] .price {grid-area:cost}
+#shop-items [data-item=ward] kbd {grid-area:key}
+#shop-items [data-item=ward] .shop-desc {grid-area:desc}
+#shop-items [data-item=ward][aria-pressed=true] {border-color:var(--tone);background:#154439}
+@media(max-height:450px) {
+  #screen-shop.final-shop #shop-plan {margin:5px 0;padding:4px 0;font-size:11px}
+  #screen-shop.final-shop #shop-items {gap:5px}
+  #screen-shop.final-shop #shop-items button {padding:5px 8px;row-gap:3px}
+  #screen-shop.final-shop .shop-foot {margin-top:6px}
+  #screen-shop.final-shop .shop-icon {width:23px;height:23px;font-size:13px}
+  #screen-shop.final-shop .shop-header h2 {font-size:18px}
+}
+@media(pointer:coarse) {
+  .rush-wrap kbd,.rush-wrap small {display:none}
+  #shop-items .shop-desc {grid-column:1/-1}
+}
+@media(max-width:900px),(max-height:570px) {
+  .rush-wrap {width:min(810px,96vw)}
+  #rush-intro {margin:6px auto 12px}
+  #rush-intro,.rush-foot,#rush-routes strong,.route-note,.launch,#wave-recap,#shop-plan,#shop-help {font-size:12px}
+  .emblem {width:clamp(58px,16vh,98px)}
+  #rush-routes b {font-size:20px}
+  #rush-routes button {padding:12px 10px;gap:6px}
+  .route-note {line-height:1.48;padding-bottom:2px}
+  .route-no {left:10px;right:10px;top:9px;font-size:10px}
+  #rush-routes,#shop-items {gap:8px}
+  .launch {padding-top:8px}
+  #shop-plan {margin:10px 0;padding:8px 0}
+  #shop-items button {gap:6px;padding:10px}
+  #shop-items b {font-size:14px}
+  #shop-items .shop-desc,.price {font-size:12px}
+  .shop-icon {width:27px;height:27px;font-size:15px}
+  .rush-foot,.shop-foot {margin-top:10px}
+  .rush-foot button,.shop-foot button {padding:9px 16px;font-size:13px}
+}
+@media(max-height:540px) {
+  .rush-wrap .eyebrow {display:none}
+  #screen-rush,#screen-shop {padding:6px 10px}
+  .rush-wrap h2 {margin:0;font-size:21px}
+  #rush-progress {font-size:11px;margin:0 auto 4px}
+  #hud.rush .phase {font-size:10px;letter-spacing:0}
+  #shop-items .shop-desc {grid-column:1/-1}
+  #shop-items kbd {display:none}
+  #shop-ore b {font-size:24px}
+  #shop-go {min-width:115px}
+  .shop-actions {gap:5px}
+  .shop-actions .btn {padding-inline:9px}
+  #screen-upgrade:has(#rush-progress:not(.hidden)) #upgrade-kit {margin:0 0 2px}
+}
+@media(max-width:680px),(max-height:375px) {
+  #screen-title .title-actions {gap:4px}
+  #screen-title .title-actions .btn {font-size:11px;padding-inline:0}
+  #rush-routes button {padding:7px;gap:4px}
+  #rush-routes b {font-size:17px}
+  .launch,#rush-intro,#rush-routes strong,.route-note,.rush-foot,#shop-help,#shop-items .shop-desc {font-size:11px}
+  .emblem {width:52px}
+  #rush-intro {margin:3px 0 6px}
+  .rush-foot button,.shop-foot button {padding:7px 14px;font-size:12px}
+  #shop-items button {padding:7px}
+  #next-title {font-size:13px}
+  .launch {padding-top:4px}
+}

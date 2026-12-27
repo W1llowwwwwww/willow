@@ -16,10 +16,10 @@
     meta: {
       title: 'Furnace',
       titleEn: 'FURNACE',
-      tagline: '一个自己做的类幸存者小游戏，初版 Demo。',
-      version: '0.2.0',
-      balanceTag: 'B2.0',
-      updated: '2026-12-22'
+      tagline: '躲开弹幕，择机淬火，迎战熔炉之主。',
+      version: '0.6.0',
+      balanceTag: 'B2.4',
+      updated: '2026-12-28'
     },
 
     /* ---------- 全局规则 ---------- */
@@ -32,6 +32,53 @@
       spawnMax: 1040,             // 环形刷怪外径
       maxEnemies: 240,            // 同屏上限（性能保护，正常对局不触发）
       startingWeapon: 'dart'
+    },
+
+    // 炉芯同时携带主动技的战斗参数与界面说明。冷却和持续时间按秒配置。
+    defaultCore: 'gather',
+    // 百炼突围独立配置。每波按对应普通局时刻计算小怪属性。
+    rush: {
+      dartLevel: 2, weaponLevel: 1, evolveLevel: 3, catalystLevel: 1,
+      spawnMin: 490, spawnMax: 625, openingDistance: 375, specialDistance: 400,
+      baseOre: 4, killsPerOre: 33, maxKillOre: 6, eliteOre: 3,
+      heal: 45, overdriveMight: .25, overdriveHp: 20,
+      prices: {primary:4, catalyst:3, dart:4, armor:3, repair:2, overdrive:5, ward:4},
+      routes: {
+        halo: {name:'熔潮', catalyst:'vigor', every:3, radius:1.65, damage:1.75,
+          hint:'每三次光环脉冲，额外爆发一圈远距离火浪。'},
+        orbit: {name:'双星', catalyst:'magnet', count:2, radius:78, omega:-3.5, damage:1,
+          hint:'内圈增加两颗逆向旋转的星体，扫过贴身的敌人。'},
+        chain: {name:'回雷', catalyst:'haste', damage:1.35, silence:0.85,
+          hint:'折返打击存活的首个目标，让它短暂失去碰撞伤害。'}
+      },
+      waves: [
+        {name:'余烬初燃', duration:40, scaling:0, opening:8, rate:2.3, weights:{slime:.78,bat:.22}, hint:'清理煤渣与灰烬蝠，攒铁料打造武器'},
+        {name:'炉甲围城', duration:40, scaling:75, opening:12, rate:3.5, weights:{beetle:.25,slime:.45,bat:.3}, hint:'甲虫行动缓慢，绕到侧面避免被围住'},
+        {name:'焦土骑士', duration:40, scaling:160, opening:14, rate:4.6, special:'knight', weights:{slime:.35,bat:.3,beetle:.2,wisp:.15}, hint:'优先击败骑士，赚取额外铁料'},
+        {name:'熔炉之主', duration:60, scaling:240, opening:6, rate:4.8, special:'warden', weights:{slime:.4,bat:.28,beetle:.16,wisp:.16}, hint:'躲开红色环带，倒计时结束前击败首领'}
+      ]
+    },
+    // 限时锻台采用局部种子，跳过锻台不会消耗战斗随机数。
+    forge: { times: [45, 165, 375], distance: 310, radius: 92, hold: 2.5, lifetime: 22,
+      magneticGuard: 0.40 }, // 重铸过一次且同时持有星轨、雷火时的接触减伤比例
+    cores: {
+      gather: { name: '聚能', color: '#8cf5ec', cooldown: 12, duration: 1, radius: 260,
+        hint: '清除近处弹幕，吸引经验晶石' },
+      dash: { name: '焰步', color: '#ffb366', cooldown: 8, duration: 0.6,
+        distance: 156, dashTime: 0.2, hint: '沿移动方向突进，穿过包围' },
+      riposte: { name: '反击', color: '#ff96ae', cooldown: 12, duration: 1, radius: 235,
+        damage: 40, perLevel: 4, hint: '免伤期间首次挡下攻击时震伤周围敌人' }
+    },
+    // 在跨过血线的地点锁定环带，不追踪角色。判定只看角色中心。
+    nova: { thresholds: [0.75, 0.50, 0.25], delay: 1.6, inner: 116, outer: 360, damage: 45 },
+    trial: {
+      limit: 60, dartLevel: 4, secondaryLevel: 5,
+      passives: { might:4, haste:4, armor:3, vigor:3, swift:2, magnet:1 },
+      builds: [
+        {id:'guard', weapons:['halo','orbit'], name:'双环守御', hint:'贴近首领，用光环和星体拦下弹幕。', color:'#ffbc69'},
+        {id:'arc', weapons:['orbit','chain'], name:'星轨引雷', hint:'保持一个星轨的距离，让星体反复扫过首领。', color:'#76e7ff'},
+        {id:'blaze', weapons:['halo','chain'], name:'雷火灼烧', hint:'靠近时叠加灼烧，撤退时用雷火持续输出。', color:'#ff8c7a'}
+      ]
     },
 
     /* ---------- 玩家基础属性 ---------- */

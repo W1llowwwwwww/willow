@@ -85,6 +85,9 @@
             this.rings.push({ x: ev.x, y: ev.y, r0: ev.r, r1: ev.r * (ev.boss ? 7 : 4), life: 0.6, maxLife: 0.6, color: ev.color, width: 4 });
             this.shake = Math.max(this.shake, ev.boss ? 1 : 0.6);
           }
+        } else if (ev.kind === 'surge') {
+          this.rings.push({x:ev.x,y:ev.y,r0:ev.r*.35,r1:ev.r,life:.36,maxLife:.36,color:'#ff6e39',width:8});
+          this.rings.push({x:ev.x,y:ev.y,r0:ev.r*.54,r1:ev.r,life:.29,maxLife:.29,color:'#ffdf95',width:3});
         } else if (ev.kind === 'halo') {
           this.rings.push({ x: ev.x, y: ev.y, r0: ev.r * 0.86, r1: ev.r * 1.03, life: 0.32, maxLife: 0.32, color: ev.color, width: 3, soft: true });
         } else if (ev.kind === 'chain') {
@@ -102,6 +105,37 @@
           for (let k = 0; k < 3; k++) {
             const a = Math.random() * TAU, sp = rand(20, 90);
             this.particles.push({ x: ev.x, y: ev.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.18, 0.34), maxLife: 0.34, r: rand(1, 2.2), color: '#ffb45c', drag: 0.93 });
+          }
+        } else if (ev.kind === 'forge') {
+          this.rings.push({x:ev.x,y:ev.y,r0:ev.r,r1:ev.r*1.6,life:.55,maxLife:.55,color:'#ffdd93',width:4});
+          for (let i=0;i<16;i++) {
+            const a=i*TAU/16;
+            this.particles.push({x:ev.x,y:ev.y,vx:Math.cos(a)*250,vy:Math.sin(a)*250,
+              life:.52,maxLife:.52,r:3,color:'#ffd281',drag:.95});
+          }
+        } else if (ev.kind === 'trail') {
+          this.particles.push({x:ev.x,y:ev.y,vx:0,vy:0,life:0.32,maxLife:0.32,r:11,color:'#ffad55',drag:1});
+        } else if (ev.kind === 'counter') {
+          this.rings.push({x:ev.x,y:ev.y,r0:32,r1:ev.r,life:0.36,maxLife:0.36,color:'#ff648b',width:9});
+          this.nums.push({x:p.x,y:p.y-60,text:'反击',color:'#ff9bac',life:.72,maxLife:.72,vy:-30,vx:0,size:20,weight:800});
+        } else if (ev.kind === 'quench' && state.core === 'gather') {
+          if (ev.gems || ev.shots) {
+            const label = [ev.shots && '清弹 ×' + ev.shots, ev.gems && '吸晶 ×' + ev.gems].filter(Boolean).join('  ');
+            this.nums.push({x:p.x,y:p.y-56,text:label,color:'#93ffec',life:.9,maxLife:.9,vy:-26,vx:0,size:18,weight:800});
+          }
+          this.rings.push({x:ev.x,y:ev.y,r0:22,r1:ev.r,life:0.42,maxLife:0.42,color:'#85fff0',width:5});
+          this.rings.push({x:ev.x,y:ev.y,r0:ev.r,r1:30,life:0.48,maxLife:0.48,color:'#b6eaff',width:2});
+        } else if (ev.kind === 'impact') {
+          for (const r of [this.cfg.nova.inner, this.cfg.nova.outer]) {
+            this.rings.push({x:ev.x,y:ev.y,r0:r,r1:r+28,life:0.35,maxLife:0.35,color:'#ff7c50',width:7});
+          }
+          if (ev.outcome === 'ward') {
+            this.nums.push({x:p.x,y:p.y-58,text:'炉盾抵挡',color:'#75ffda',life:1,maxLife:1,vy:-28,vx:0,size:20,weight:900});
+            this.rings.push({x:p.x,y:p.y,r0:24,r1:104,life:.5,maxLife:.5,width:5,color:'#76ffdc'});
+          }
+          if (ev.outcome === 'quenched' || ev.outcome === 'evaded') {
+            this.nums.push({x:p.x,y:p.y-56,text:ev.outcome === 'quenched' ? '淬火抵挡' : '闪避震荡',
+              color:'#a0ffe9',life:0.95,maxLife:0.95,vy:-26,vx:0,size:19,weight:800});
           }
         } else if (ev.kind === 'ring') {
           this.rings.push({ x: ev.x, y: ev.y, r0: ev.r * 1.25, r1: ev.r * 2.1, life: 0.36, maxLife: 0.36, color: '#ffb84d', width: 2.5 });
@@ -180,12 +214,19 @@
       const xmin = p.x - vw / 2 - 80, xmax = p.x + vw / 2 + 80;
       const ymin = p.y - vh / 2 - 80, ymax = p.y + vh / 2 + 80;
       this._drawGrid(ctx, xmin, xmax, ymin, ymax);
+      if (state.forge) this._drawForge(ctx, state);
       this._drawPickups(ctx, state, xmin, xmax, ymin, ymax);
       this._drawHaloBase(ctx, state);
+      if (state.nova) this._drawNova(ctx, state);
       this._drawShots(ctx, state, xmin, xmax, ymin, ymax);
       this._drawEnemies(ctx, state, xmin, xmax, ymin, ymax);
       this._drawOrbits(ctx, state);
       this._drawPlayer(ctx, state, p);
+      if (state.rush?.ward) this._drawWard(ctx,p);
+      if (state.nova && state.quench.untilTick<=state.nova.detonate) {
+        const exit = root.EmberEngine.novaExit(p,state.nova);
+        if (exit) this._drawExit(ctx,p,exit);
+      }
       this._drawEnemyShots(ctx, state);
       this._drawBursts(ctx);
       this._drawNumTexts(ctx);
@@ -193,6 +234,110 @@
       // 屏幕空间：余烬
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       this._drawEmbers(ctx, W, H);
+    }
+
+    // 锻台与角色处于相同世界坐标。光环外围的进度弧只读取引擎帧数。
+    _drawForge(ctx, state) {
+      const f = state.forge, r = this.cfg.forge.radius;
+      const hue = f.inside ? '#88ffcf' : '#ffae54';
+      const t = state.time, progress = f.progress / f.required;
+      ctx.save();
+      ctx.translate(f.x,f.y);
+      const fill = ctx.createRadialGradient(0,0,5,0,0,r);
+      fill.addColorStop(0,'#512423e6'); fill.addColorStop(.7,'#1d151ecc');
+      fill.addColorStop(1,hexA(hue,.29));
+      ctx.fillStyle = fill;
+      ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
+      ctx.strokeStyle=hue;ctx.lineWidth=2.5;ctx.stroke();
+      ctx.save();
+      ctx.rotate(t*.32);
+      for (let i=0;i<24;i++) {
+        ctx.rotate(TAU/24);
+        ctx.fillStyle=hexA(hue,i%3 ? .48 : .92);
+        ctx.fillRect(r-(i%3 ? 9:15),-1.5,i%3 ? 5:10,3);
+      }
+      ctx.restore();
+      if (progress>0) {
+        ctx.lineCap='round';ctx.lineWidth=7;ctx.strokeStyle='#95ffe2';
+        ctx.beginPath();ctx.arc(0,0,r+7,-Math.PI/2,progress*TAU-Math.PI/2);ctx.stroke();
+      }
+      // 立体铁砧、通红的铁坯和火星。
+      ctx.save();
+      ctx.translate(0,Math.sin(t*3)*2);
+      ctx.fillStyle='#3d2730';ctx.strokeStyle='#ffca7c';ctx.lineWidth=2.5;
+      ctx.lineJoin='round';
+      const anvil=this.anvil || (this.anvil=new Path2D('M-42 -17H-15V-23H36V-8H26L16 2V13L29 19V25H-23V19L-10 12V2Q-33 0 -42 -17Z'));
+      ctx.fill(anvil);ctx.stroke(anvil);
+      ctx.fillStyle='#af6051';ctx.fillRect(-14,-19,47,7);
+      ctx.fillStyle='#ff793e';ctx.fillRect(-6,-32,34,8);
+      ctx.fillStyle='#ffedb1';ctx.fillRect(-6,-32,34,3);
+      ctx.fillStyle=hue;ctx.beginPath();ctx.moveTo(3,-5);ctx.lineTo(9,4);ctx.lineTo(3,13);ctx.lineTo(-3,4);ctx.fill();
+      for(let k=0;k<8;k++){
+        const u=(t*1.3+k*.319)%1;
+        ctx.fillStyle=hexA('#ffbd6f',1-u);
+        ctx.fillRect(8+Math.cos(k*7)*u*34,-32-u*36,3,4);
+      }
+      ctx.textAlign='center';ctx.font='bold 17px "Microsoft YaHei",sans-serif';
+      ctx.fillStyle=hue;ctx.fillText('锻 台',0,55);
+      ctx.restore(); ctx.restore();
+    }
+
+    _drawWard(ctx,p) {
+      ctx.save();
+      ctx.translate(p.x,p.y-48);
+      const shield=this.wardPath || (this.wardPath=new Path2D('M0 -11 L11 -7 L10 3 Q8 10 0 14 Q-8 10 -10 3 L-11 -7Z'));
+      ctx.fillStyle='#0e3937'; ctx.strokeStyle='#89ffde'; ctx.lineWidth=2.5;
+      ctx.fill(shield);ctx.stroke(shield);
+      ctx.fillStyle='#89ffde';ctx.fillRect(-2,-5,4,12);
+      ctx.restore();
+    }
+
+    _drawExit(ctx,p,exit) {
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(Math.atan2(exit.y,exit.x));
+      ctx.translate(78+Math.sin(this.clock*10)*3,0);
+      ctx.lineJoin=ctx.lineCap='round';
+      for (const dx of [0,15]) {
+        ctx.beginPath();ctx.moveTo(dx-8,-12);ctx.lineTo(dx+3,0);ctx.lineTo(dx-8,12);
+        ctx.strokeStyle='#14132a';ctx.lineWidth=11;ctx.stroke();
+        ctx.strokeStyle='#9bffda';ctx.lineWidth=6;ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 锁定预警中心，双边界间为危险区。白色计时弧随逻辑帧收短。
+    _drawNova(ctx, state) {
+      const n = state.nova, {inner, outer} = this.cfg.nova;
+      const remaining = (n.detonate - state.tick) / (n.detonate - n.start);
+      ctx.save();
+      ctx.translate(n.x,n.y);
+      const heat = ctx.createRadialGradient(0,0,inner,0,0,outer);
+      heat.addColorStop(0,'#ff633e5c'); heat.addColorStop(.45,'#d72c3528'); heat.addColorStop(1,'#ff453d55');
+      ctx.fillStyle = heat;
+      ctx.beginPath(); ctx.arc(0,0,outer,0,TAU); ctx.arc(0,0,inner,0,TAU,true); ctx.fill('evenodd');
+      ctx.lineWidth=3;
+      ctx.strokeStyle='#ff6752';
+      for (const r of [inner,outer]) {
+        ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();
+      }
+      ctx.strokeStyle='#ff866699'; ctx.lineWidth=7;
+      ctx.setLineDash([4,13]);
+      for (const r of [inner+9,outer-9]) {
+        ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.strokeStyle='#ffedbc';ctx.lineWidth=5;
+      ctx.beginPath();ctx.arc(0,0,inner+19,-Math.PI/2,TAU*remaining-Math.PI/2);ctx.stroke();
+      ctx.fillStyle='#ffc492';
+      for (let i=0;i<12;i++) {
+        ctx.rotate(TAU/12);
+        for (const r of [inner+36,outer-26]) {
+          const dir = r === inner+36 ? -1 : 1;
+          ctx.beginPath();ctx.moveTo(r+dir*9,0);ctx.lineTo(r-dir*4,6);ctx.lineTo(r-dir*4,-6);ctx.fill();
+        }
+      }
+      ctx.restore();
     }
 
     _paintBackdrop(ctx, W, H) {
@@ -327,6 +472,17 @@
       const x = e.x, y = e.y, r = e.r;
       const phase = (e.id * 1.7) % 7;
       ctx.save();
+      if (state && state.tick < e.silentUntil) {
+        ctx.save();
+        const edge=e.isBoss ? r*1.55 : r+9;
+        ctx.strokeStyle='#c7aaff'; ctx.fillStyle='#9975ff30'; ctx.lineWidth=3;
+        ctx.beginPath();ctx.arc(x,y,edge,0,TAU);ctx.fill();ctx.stroke();
+        ctx.fillStyle='#ece4ff';
+        ctx.translate(x,y-edge-11);
+        ctx.beginPath();ctx.moveTo(2,-10);ctx.lineTo(-7,2);ctx.lineTo(0,2);
+        ctx.lineTo(-2,10);ctx.lineTo(7,-3);ctx.lineTo(0,-3);ctx.closePath();ctx.fill();
+        ctx.restore();
+      }
 
       // Forge silhouettes share a 50-unit radius. Cache paths across frames.
       const paths = this.forgePaths || (this.forgePaths = new Map());
@@ -448,15 +604,38 @@
       const theta = state.time * st.omega;
       const orbR = def.orbRadius;
       ctx.save();
+      if (state.rush?.evolved && state.rush.id==='orbit') {
+        const ring=this.cfg.rush.routes.orbit;
+        ctx.lineWidth=1.5;ctx.strokeStyle='#ffe49770';
+        ctx.beginPath();ctx.arc(p.x,p.y,ring.radius,0,TAU);ctx.stroke();
+        for(let i=0;i<ring.count;i++){
+          const at=state.time*ring.omega+TAU*i/ring.count;
+          ctx.save();
+          ctx.lineWidth=3;ctx.strokeStyle='#ffda7a';
+          ctx.beginPath();ctx.arc(p.x,p.y,ring.radius,at,at+.55);ctx.stroke();
+          ctx.translate(p.x+Math.cos(at)*ring.radius,p.y+Math.sin(at)*ring.radius);
+          ctx.rotate(at+Math.PI/4);ctx.fillStyle='#fff2c5';ctx.shadowBlur=12;ctx.shadowColor='#ffaa40';
+          ctx.fillRect(-orbR*.8,-orbR*.8,orbR*1.6,orbR*1.6);ctx.restore();
+        }
+      }
       for (let k = 0; k < st.count; k++) {
         const a = theta + (k * TAU) / st.count;
         const ox = p.x + Math.cos(a) * st.radius;
         const oy = p.y + Math.sin(a) * st.radius;
-        ctx.strokeStyle = 'rgba(255,210,120,.36)';
+        const magnetic = state.derived.magneticGuard;
+        const shield = orbR + def.bulletBlockPadding;
+        ctx.strokeStyle = magnetic ? 'rgba(118,233,255,.52)' : 'rgba(255,210,120,.36)';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.arc(ox, oy, orbR + def.bulletBlockPadding, 0, TAU);
+        ctx.arc(ox, oy, shield, 0, TAU);
         ctx.stroke();
+        if (magnetic) {
+          ctx.strokeStyle = '#c6f9ff';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(ox,oy,shield,a-.52,a+.52);
+          ctx.stroke();
+        }
         const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, orbR * 2.6);
         g.addColorStop(0, 'rgba(255,240,190,0.85)');
         g.addColorStop(0.38, 'rgba(255,200,90,0.40)');
@@ -474,6 +653,15 @@
     _drawPlayer(ctx, state, p) {
       const t = this.clock;
       const flick = p.iframe > 0 ? (0.55 + 0.45 * Math.abs(Math.sin(t * 50))) : 1;
+      if (state.quench && state.tick < state.quench.untilTick) {
+        const core = this.cfg.cores[state.core];
+        const fraction = (state.quench.untilTick-state.tick)*this.cfg.rules.fixedStep/core.duration;
+        ctx.save();
+        ctx.strokeStyle=core.color;ctx.lineWidth=3.5;ctx.fillStyle=hexA(core.color,.17);
+        ctx.beginPath();ctx.arc(p.x,p.y,40,0,TAU);ctx.fill();
+        ctx.beginPath();ctx.arc(p.x,p.y,40,-Math.PI/2,TAU*fraction-Math.PI/2);ctx.stroke();
+        ctx.restore();
+      }
       ctx.save();
       ctx.globalAlpha = flick;
       // 地面光晕
@@ -499,6 +687,25 @@
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.8 * pulse, 0, TAU); ctx.fill();
       ctx.fillStyle = '#fff8e3'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.78, 0, TAU); ctx.fill();
       ctx.fillStyle = '#ffcf7e'; ctx.beginPath(); ctx.arc(p.x + 2, p.y + 3, p.r * 0.4, 0, TAU); ctx.fill();
+      // 将磁轨的三段护弧叠在暖色辉光之上，保留外围淬火计时环。
+      if (state.derived && state.derived.magneticGuard) {
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.rotate(t*.55);
+        ctx.lineCap = 'round';
+        for (let i=0;i<3;i++) {
+          ctx.beginPath();
+          ctx.arc(0,0,p.r+13,-.64,.64);
+          ctx.strokeStyle = '#0a344ac9';
+          ctx.lineWidth = 5.5;
+          ctx.stroke();
+          ctx.strokeStyle = '#8feaff';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.rotate(TAU/3);
+        }
+        ctx.restore();
+      }
       // 受伤红环
       if (p.hurt > 0) {
         ctx.strokeStyle = 'rgba(255,90,90,' + (0.8 * Math.min(1, p.hurt / 0.35)).toFixed(2) + ')';

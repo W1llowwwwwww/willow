@@ -86,6 +86,8 @@
 
     const prev = dirMemory.get(state);
     const forge = options && options.pursueForge && p.hp >= p.maxHp * .4 ? state.forge : null;
+    const valves=state.pressure?.valves, line=state.pressure?.line;
+    const valve=valves && (options?.valve==='vent' || (options?.valve!=='ore' && p.hp<p.maxHp*.75) ? valves.vent : valves.ore);
     let bestAng = 0, bestScore = -1e9;
 
     for (let k = 0; k < DIR_N; k++) {
@@ -150,6 +152,11 @@
       }
 
       if (pickPower > 0) score += pickPower * (c * ux + s * uy);
+      if (valve) score-=1.8*Math.hypot(cx-valve.x,cy-valve.y)/LOOK;
+      if (line && (line.detonate-state.tick)*CONFIG.rules.fixedStep<1.1) {
+        const margin=CONFIG.rush.pressure.halfWidth+20-Math.abs((line.axis==='x'?cx:cy)-line.at);
+        if (margin>0) score-=2*margin/LOOK;
+      }
       if (forge) {
         // 优先往圈内移动，贴脸与弹幕威胁仍能覆盖目标吸引力。
         const dist = Math.hypot(cx-forge.x,cy-forge.y);

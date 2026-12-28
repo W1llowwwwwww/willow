@@ -3,8 +3,8 @@
     "title": "Furnace",
     "titleEn": "FURNACE",
     "tagline": "躲开弹幕，择机淬火，迎战熔炉之主。",
-    "version": "0.6.1",
-    "balanceTag": "B2.4",
+    "version": "0.7.0",
+    "balanceTag": "B2.5",
     "updated": "2026-12-28"
   },
   "rules": {
@@ -42,6 +42,18 @@
       "repair": 2,
       "overdrive": 5,
       "ward": 4
+    },
+    "pressure": {
+      "first": 4,
+      "interval": 8,
+      "warning": 1.6,
+      "halfWidth": 190,
+      "damage": 27,
+      "open": 8,
+      "window": 10,
+      "distance": 285,
+      "radius": 54,
+      "bonus": 2
     },
     "routes": {
       "halo": {

@@ -949,6 +949,131 @@ button { touch-action: manipulation; }
   button,.bar .fill {transition:none}
 }
 
+/* 百炼突围：入口、路线和战斗状态 */
+#btn-rush {position:relative}
+.new-heat {
+  position:absolute;top:-9px;right:7px;background:#ff9962;color:#2d120a;
+  border:1px solid #ffc89d;border-radius:4px;padding:2px 7px;
+  font:750 10px/1.2 var(--font-ui);letter-spacing:1px;transform:skew(-6deg)
+}
+#screen-rush {
+  --accent:#ffd28b;
+  background:radial-gradient(ellipse at 80% -30%,#46312680,transparent 58%),
+    linear-gradient(154deg,#10121cf5,#0a0b14fa)
+}
+#screen-rush.high {
+  --accent:#ff9567;
+  background:radial-gradient(ellipse at 80% -30%,#7d2f1880,transparent 58%),
+    linear-gradient(154deg,#15131df5,#0b0b14fa)
+}
+#screen-rush .rush-wrap {width:min(956px,94vw)}
+.rush-heading {display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px}
+.rush-heading h2 {margin:8px 0 0;letter-spacing:.06em}
+.rush-heading .eyebrow {color:var(--accent)}
+#pressure-switch {display:flex;background:#060812a6;gap:3px;border:1px solid #ffffff29;border-radius:11px;padding:4px}
+#pressure-switch button {
+  background:none;cursor:pointer;color:#cec6c5;display:flex;gap:6px;align-items:center;
+  justify-content:center;border-radius:7px;border:1px solid transparent;
+  padding:10px 25px;font:700 15px/1.35 var(--font-ui);letter-spacing:1px
+}
+#pressure-switch svg {width:16px;color:#ff9660}
+#pressure-switch button[aria-pressed=true] {color:var(--accent);border-color:#ffbf7e85;background:#41271ec4}
+#pressure-switch button:focus-visible {outline:2px solid white;outline-offset:2px}
+#pressure-switch button:hover {border-color:#ffd7aa85}
+#rush-intro {text-align:left;margin:12px 0 20px;color:#d2cdda}
+#heat-brief {
+  display:flex;align-items:center;gap:20px;border-block:1px solid #ff98433d;
+  padding:13px 16px;margin:0 0 20px;font-size:14px;line-height:1.45;
+  background:linear-gradient(90deg,#ff763711,#ff954409);color:#ffad7c
+}
+#heat-brief b {margin-left:auto;font-weight:500;color:#c2bac9}
+#heat-brief .cool {color:#7ef2df}
+#heat-brief .hot {color:#ffd381}
+#heat-brief .cool::before,#heat-brief .hot::before {content:'◆';margin-right:6px;font-size:.84em}
+#screen-rush .route-note {max-width:18em}
+#screen-rush .launch {display:flex;justify-content:center;align-items:center;gap:8px}
+#screen-rush .rush-foot {color:#c1bacc}
+#hud.rush .hud-center {
+  position:absolute;top:14px;left:50%;transform:translateX(-50%);
+  width:clamp(245px,25vw,370px);padding:6px 10px 12px;min-width:0;
+  background:linear-gradient(180deg,#0b0c17e0,#0b0c17ad 72%,transparent);
+  border-radius:8px
+}
+#hud.rush .bossbar {width:100%;margin-top:7px}
+#wave-rail {display:flex;gap:4px;width:88%;margin:0 auto 7px;transform:skew(-22deg)}
+#wave-rail i {height:4px;background:linear-gradient(to right,#ffbd74 var(--done),#47404a var(--done))}
+#wave-rail i:last-child {background:linear-gradient(to right,#ff8376 var(--done),#603136 var(--done))}
+#hud.rush .timer {line-height:1;font-variant-numeric:tabular-nums}
+#hud.rush .phase {letter-spacing:.5px;color:#ffe0b7;font-size:12px}
+#hud.rush.nova .phase:not(.safe) {color:#ffa482}
+#hud.rush.nova .phase.safe {color:#89f7e4}
+#heat-status {
+  display:table;margin:7px auto 0;border-radius:5px;border:1px solid #ec96634a;
+  padding:4px 12px;background:#181019ed;color:#ffb776;white-space:nowrap;
+  font-size:13px;font-weight:700;font-variant-numeric:tabular-nums
+}
+#heat-status[data-tone=danger] {background:#562010;color:#ffe7bd;border-color:#ff985a}
+#heat-status[data-tone=safe] {color:#93ffed;border-color:#6cf9df66;background:#0a2629}
+#hud.high #auto-badge {top:auto;bottom:16%;left:50%;font-size:10px}
+#hud.eruption #toast {display:none}
+#hud.high #toast {top:clamp(120px,22vh,210px)}
+#hud.rush .hud-top {justify-content:space-between}
+@media(max-height:690px),(max-width:960px) {
+  #screen-rush .rush-heading h2 {font-size:27px}
+  #screen-rush .rush-heading .eyebrow {display:none}
+  #pressure-switch button {font-size:13px;padding:6px 18px}
+  #rush-intro {margin:9px 0;font-size:13px}
+  #heat-brief {font-size:12px;padding:9px;margin-bottom:12px;gap:13px}
+  #screen-rush .emblem {width:clamp(68px,16vh,100px)}
+  #screen-rush #rush-routes button {padding:14px;gap:8px}
+  #screen-rush .rush-foot {margin-top:12px}
+  #hud.rush .hud-center {top:6px;width:31vw}
+  #hud.rush .phase {font-size:11px}
+  #hud.rush .timer {font-size:25px}
+  #heat-status {margin-top:5px;font-size:11px}
+}
+@media(max-height:500px),(max-width:750px) {
+  #screen-rush {padding:6px 12px}
+  #screen-rush .rush-wrap {width:min(850px,96vw)}
+  #screen-rush .rush-heading h2 {font-size:21px;margin:0}
+  #pressure-switch {padding:2px;border-radius:7px}
+  #pressure-switch button {padding:5px 15px;font-size:12px}
+  #pressure-switch svg {width:12px}
+  #rush-intro {font-size:11px;line-height:1.4;margin:4px 0 7px}
+  #heat-brief {font-size:11px;padding:4px 6px;gap:9px;margin-bottom:7px}
+  #screen-rush .emblem {width:clamp(43px,13vh,64px)}
+  #screen-rush #rush-routes button {padding:7px;gap:5px}
+  #screen-rush .rush-foot {font-size:11px;margin-top:7px}
+  #screen-rush .rush-foot button {padding:6px 12px}
+  #screen-rush .launch {padding-top:4px}
+  #screen-rush #rush-routes b {font-size:17px}
+  #screen-rush .route-note {padding:0;line-height:1.4}
+  #hud.rush .hud-center {top:2px;width:33vw;padding:4px 2px 6px}
+  #hud.rush .timer {font-size:19px}
+  #hud.rush .phase {font-size:10px;letter-spacing:0;margin-top:3px}
+  #wave-rail {gap:3px;margin-bottom:4px}
+  #wave-rail i {height:3px}
+  #heat-status {margin-top:3px;padding:2px 6px;font-size:10px}
+  #hud.high #toast {top:25%;padding:4px 9px}
+  #hud.high #toast .toast-title {font-size:12px}
+  #hud.high #auto-badge {bottom:9%;padding:3px 9px}
+  .new-heat {top:-6px;right:2px;padding:1px 3px;font-size:8px;letter-spacing:0}
+}
+@media(max-height:350px) {
+  #screen-rush.high #rush-intro {display:none}
+  #screen-rush.high #heat-brief {margin-top:6px}
+  #screen-rush #rush-routes button {gap:3px}
+}
+.item-mark {display:block;flex:none;width:77%;height:77%;pointer-events:none}
+.chip .item-mark {color:var(--c);width:16px;height:16px}
+.upcard .glyph .item-mark {filter:drop-shadow(0 0 7px var(--c))}
+.slot .glyph {border-color:color-mix(in srgb,var(--c) 42%,transparent);background:color-mix(in srgb,var(--c) 11%,#0a0a13)}
+#shop-items .shop-icon {background:color-mix(in srgb,var(--tone) 10%,#0a0a13)}
+@media(max-height:450px) {
+  .chip .item-mark {width:12px;height:12px}
+  #screen-end .chip {padding:3px 5px;gap:3px}
+}
+
 </style>
 </head>
 <body>
@@ -968,6 +1093,7 @@ button { touch-action: manipulation; }
           </div>
         </div>
         <div class="hud-center">
+          <div id="wave-rail" class="hidden" aria-hidden="true"></div>
           <div id="hud-time" class="timer">00:00</div>
           <div id="hud-phase" class="phase">开局</div>
           <div id="forge-status" class="hidden">
@@ -980,6 +1106,7 @@ button { touch-action: manipulation; }
             <div class="bossline"><span id="boss-name">熔炉之主</span><span id="boss-pct">100%</span></div>
             <div class="bosstrack"><div id="boss-fill"></div><div id="nova-ticks"></div></div>
           </div>
+          <div id="heat-status" class="hidden"></div>
         </div>
         <div class="hud-right">
           <div class="stat"><small>击杀</small><b id="hud-kills">0</b></div>
@@ -1051,7 +1178,7 @@ button { touch-action: manipulation; }
           </button>
           <button type="button" id="btn-rush" class="btn ghost big" title="四波战斗 · 武器进化与波间工坊">
             <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13h25l-5 6h-4l-2 4 4 4H7l4-4-2-5H6ZM4 4l5 5M16 2v6M28 4l-5 5"/></svg>
-            <span>百炼突围<small id="rush-minutes"></small></span>
+            <span>百炼突围<small id="rush-minutes"></small></span><i class="new-heat">高压</i>
           </button>
           <button type="button" id="btn-trial" class="btn ghost big">
             <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 4l7 7 6-6 6 6 7-7-3 16-10 8L6 20ZM10 16l3 2m9-2-3 2"/></svg>
@@ -1070,7 +1197,7 @@ button { touch-action: manipulation; }
           <span><kbd>空格</kbd> 或右键淬火</span>
           <span><kbd>Esc</kbd> 暂停</span>
         </div>
-        <div class="version">v0.6.1　 /　FURNACE</div>
+        <div class="version">v0.7.0　 /　FURNACE</div>
       </div>
     </section>
 
@@ -1086,9 +1213,20 @@ button { touch-action: manipulation; }
 
     <section id="screen-rush" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rush-title">
       <div class="rush-wrap">
-        <div class="eyebrow">THE GAUNTLET</div>
-        <h2 id="rush-title">百炼突围</h2>
+        <div class="rush-heading">
+          <div><div class="eyebrow">THE GAUNTLET</div><h2 id="rush-title">百炼突围</h2></div>
+          <div id="pressure-switch" role="group" aria-label="选择突围难度">
+            <button type="button" data-heat="0" aria-pressed="true">标准</button>
+            <button type="button" data-heat="1" aria-pressed="false">
+              <svg viewBox="0 0 20 22" aria-hidden="true"><path d="M9 1c4 4 6 7 5 10l3-3c5 9-4 14-7 13S-1 16 4 7l2 5C9 9 10 6 9 1Z" fill="currentColor"/></svg>高压
+            </button>
+          </div>
+        </div>
         <p id="rush-intro"></p>
+        <div id="heat-brief" class="hidden">
+          <span>躲开橙色火线</span><b>前三波选阀</b>
+          <span class="cool">泄压 · 本波停火</span><span class="hot" id="heat-bonus"></span>
+        </div>
         <div id="rush-routes"></div>
         <div class="rush-foot"><button type="button" id="rush-back" class="btn ghost">返回标题 <small>Esc</small></button>
           <span id="rush-help"></span></div>
@@ -1202,8 +1340,8 @@ button { touch-action: manipulation; }
       title: 'Furnace',
       titleEn: 'FURNACE',
       tagline: '躲开弹幕，择机淬火，迎战熔炉之主。',
-      version: '0.6.1',
-      balanceTag: 'B2.4',
+      version: '0.7.0',
+      balanceTag: 'B2.5',
       updated: '2026-12-28'
     },
 
@@ -1228,6 +1366,11 @@ button { touch-action: manipulation; }
       baseOre: 4, killsPerOre: 33, maxKillOre: 6, eliteOre: 3,
       heal: 45, overdriveMight: .25, overdriveHp: 20,
       prices: {primary:4, catalyst:3, dart:4, armor:3, repair:2, overdrive:5, ward:4},
+      // 可选高压模式。时间单位为战斗秒，火线判定使用角色中心。
+      pressure: {
+        first:4, interval:8, warning:1.6, halfWidth:190, damage:27,
+        open:8, window:10, distance:285, radius:54, bonus:2
+      },
       routes: {
         halo: {name:'熔潮', catalyst:'vigor', every:3, radius:1.65, damage:1.75,
           hint:'每三次光环脉冲，额外爆发一圈远距离火浪。'},
@@ -1649,11 +1792,12 @@ button { touch-action: manipulation; }
       this._addWeapon(CONFIG.rules.startingWeapon, 1);
       if (options.rush && options.trial) throw new Error('不能同时进入两种挑战');
       if (options.trial) this._startTrial(options.trial);
-      if (options.rush) this._startRush(options.rush);
+      if (options.pressure && !options.rush) throw new Error('高压仅适用于百炼突围');
+      if (options.rush) this._startRush(options.rush,options.pressure);
     }
 
     // 突围的波次、锻造和进化都使用战斗时间，选卡和整备期间冻结。
-    _startRush(id) {
+    _startRush(id,pressure) {
       const cfg = CONFIG.rush, s = this.state;
       if (!Object.hasOwn(cfg.routes,id)) throw new Error('未知突围路线');
       this.eventIndex = CONFIG.events.length;
@@ -1661,6 +1805,7 @@ button { touch-action: manipulation; }
       s.rush = {id, wave:-1, start:0, deadline:0, ore:0, spent:0, shop:false, log:[],
         evolved:false, evolvedAt:null, triggers:0, pulses:0, overdrive:false,
         ward:false, wardUsed:false};
+      if (pressure) s.pressure={line:null, valves:null, choices:[], events:[], bonus:0, hits:0};
       this._addWeapon(CONFIG.rules.startingWeapon,cfg.dartLevel);
       this._addWeapon(id,cfg.weaponLevel);
       s.player.level = cfg.dartLevel + cfg.weaponLevel;
@@ -1677,6 +1822,13 @@ button { touch-action: manipulation; }
       a.deadline = a.start + Math.round(w.duration / CONFIG.rules.fixedStep);
       a.initialKills = s.stats.kills;
       a.initialElites = s.stats.eliteKills;
+      if (s.pressure) {
+        const h=s.pressure, cfgP=cfg.pressure;
+        h.next=a.start+Math.round(cfgP.first/CONFIG.rules.fixedStep);
+        h.openAt=a.wave===cfg.waves.length-1 ? null : a.start+Math.round(cfgP.open/CONFIG.rules.fixedStep);
+        h.line=h.valves=null;
+        h.vented=false; h.bonus=0; h.count=0;
+      }
       s.spawnBudget = 0;
       s.waveOffset = w.scaling - s.time;
       if (w.special) this._spawnEnemy(w.special,p.x,p.y-cfg.specialDistance);
@@ -1698,11 +1850,57 @@ button { touch-action: manipulation; }
       return wk.keys[wk.keys.length-1];
     }
 
+    // 每波独立派生阀门位置和首条火线的方向，不推进战斗随机数。
+    _updatePressure() {
+      const s=this.state, h=s.pressure, a=s.rush, p=s.player, c=CONFIG.rush.pressure;
+      if (!h || h.vented) return;
+      const ticks=sec=>Math.round(sec/CONFIG.rules.fixedStep);
+      if (h.openAt!==null && s.tick>=h.openAt) {
+        h.openAt=null;
+        const rand=mulberry32((s.seed ^ Math.imul(a.wave+1,0x9e3779b9))>>>0);
+        const angle=(rand()-.5)*Math.PI/3+(rand()<.5?Math.PI:0);
+        const dx=Math.cos(angle)*c.distance,dy=Math.sin(angle)*c.distance;
+        h.valves={until:s.tick+ticks(c.window),vent:{x:p.x+dx,y:p.y+dy},ore:{x:p.x-dx,y:p.y-dy}};
+      }
+      const v=h.valves;
+      if (v) {
+        const near=o=>(o.x-p.x)**2+(o.y-p.y)**2<=c.radius**2;
+        const choice=s.tick>=v.until?'miss':near(v.vent)?'vent':near(v.ore)?'ore':null;
+        if (choice) {
+          h.valves=null;
+          h.choices.push({tick:s.tick,wave:a.wave+1,choice});
+          if (choice==='vent') {
+            h.vented=true;
+            h.line=null;
+            this._notice('泄压完成','本波不再喷发火线');
+          } else if (choice==='ore') {
+            h.bonus=c.bonus;
+            this._notice('取铁成功','波末额外 +'+c.bonus+' 铁料，火线继续');
+          }
+          if (choice!=='miss') this._fx({kind:'valve',choice,x:p.x,y:p.y});
+          if (h.vented) return;
+        }
+      }
+      if (h.line && s.tick>=h.line.detonate) {
+        const line=h.line;
+        h.line=null;
+        const outcome=!inPressure(p,line)?'evaded':s.tick<s.quench.untilTick?'quenched':p.iframe>0?'iframe':'hit';
+        h.events.push({tick:s.tick,wave:a.wave+1,axis:line.axis,outcome});
+        this._fx({kind:'eruption',axis:line.axis,at:line.at});
+        if (outcome==='hit') {h.hits++;this._hurtPlayer(c.damage,'pressure');}
+        else if (outcome==='quenched') this._counter();
+      }
+      if (s.ended || h.line || s.tick<h.next || s.tick+ticks(c.warning)>=a.deadline) return;
+      const axis=((s.seed+a.wave+h.count++)&1)?'x':'y';
+      h.line={axis,at:p[axis],start:s.tick,detonate:s.tick+ticks(c.warning)};
+      h.next=s.tick+ticks(c.interval);
+    }
+
     waveReward() {
       const cfg = CONFIG.rush, s = this.state, a = s.rush;
       if (!a || a.wave === cfg.waves.length-1) return 0;
       return cfg.baseOre + Math.min(cfg.maxKillOre,Math.floor((s.stats.kills-a.initialKills)/cfg.killsPerOre))
-        + (s.stats.eliteKills-a.initialElites)*cfg.eliteOre;
+        + (s.stats.eliteKills-a.initialElites)*cfg.eliteOre+(s.pressure?.bonus||0);
     }
 
     _endWave() {
@@ -1711,6 +1909,10 @@ button { touch-action: manipulation; }
       a.ore += earned;
       a.shop = true;
       a.log.push({wave:a.wave+1,kills:s.stats.kills-a.initialKills,earned,before:a.ore});
+      if (s.pressure) {
+        a.log.at(-1).bonus=s.pressure.bonus;
+        s.pressure.line=s.pressure.valves=null;
+      }
       // 未捡晶石保留原位，避免在切换界面时连续弹出多次升级。
       s.enemies.length = s.shots.length = s.eShots.length = 0;
     }
@@ -2097,6 +2299,7 @@ button { touch-action: manipulation; }
       this._updateWeapons(dt);
       if (!s.ended) this._updateShots(dt);
       if (!s.ended && s.flags.bossSpawned) this._updateNova();
+      if (!s.ended && s.pressure) this._updatePressure();
       if (!s.ended) this._updateEnemies(dt);
       if (!s.ended) this._updateEnemyShots(dt);
       if (!s.ended) this._updateForge();
@@ -2722,6 +2925,9 @@ button { touch-action: manipulation; }
         rush: s.rush ? {route:s.rush.id, wave:s.rush.wave+1, evolvedAt:s.rush.evolvedAt,
           triggers:s.rush.triggers, ore:s.rush.ore, spent:s.rush.spent, overdrive:s.rush.overdrive,
           wardBought:s.rush.ward || s.rush.wardUsed, wardUsed:s.rush.wardUsed} : null,
+        ...(s.pressure?{pressure:{lines:s.pressure.events.length,hits:s.pressure.hits,
+          vents:s.pressure.choices.filter(v=>v.choice==='vent').length,
+          ores:s.pressure.choices.filter(v=>v.choice==='ore').length}}:{}),
         counterDamage: Math.round(s.stats.byWeapon.riposte.dmg),
         quenchShots: s.stats.quenchShots, quenchGems: s.stats.quenchGems,
         novaHits: s.novaLog.filter(evt => evt.outcome === 'hit').length,
@@ -2748,6 +2954,10 @@ button { touch-action: manipulation; }
     const inward=dist-CONFIG.nova.inner <= CONFIG.nova.outer-dist;
     const direction=inward ? -1 : 1;
     return {inward,x:direction*dx/dist,y:direction*dy/dist};
+  }
+
+  function inPressure(p,line) {
+    return !!line && Math.abs(p[line.axis]-line.at)<=CONFIG.rush.pressure.halfWidth;
   }
 
   function inNova(p, ring) {
@@ -2807,6 +3017,7 @@ button { touch-action: manipulation; }
   return {
     Run: Run,
     inNova: inNova,
+    inPressure: inPressure,
     novaExit: novaExit,
     xpNeed: xpNeed,
     hpMultAt: hpMultAt,
@@ -2910,6 +3121,8 @@ button { touch-action: manipulation; }
 
     const prev = dirMemory.get(state);
     const forge = options && options.pursueForge && p.hp >= p.maxHp * .4 ? state.forge : null;
+    const valves=state.pressure?.valves, line=state.pressure?.line;
+    const valve=valves && (options?.valve==='vent' || (options?.valve!=='ore' && p.hp<p.maxHp*.75) ? valves.vent : valves.ore);
     let bestAng = 0, bestScore = -1e9;
 
     for (let k = 0; k < DIR_N; k++) {
@@ -2974,6 +3187,11 @@ button { touch-action: manipulation; }
       }
 
       if (pickPower > 0) score += pickPower * (c * ux + s * uy);
+      if (valve) score-=1.8*Math.hypot(cx-valve.x,cy-valve.y)/LOOK;
+      if (line && (line.detonate-state.tick)*CONFIG.rules.fixedStep<1.1) {
+        const margin=CONFIG.rush.pressure.halfWidth+20-Math.abs((line.axis==='x'?cx:cy)-line.at);
+        if (margin>0) score-=2*margin/LOOK;
+      }
       if (forge) {
         // 优先往圈内移动，贴脸与弹幕威胁仍能覆盖目标吸引力。
         const dist = Math.hypot(cx-forge.x,cy-forge.y);
@@ -3210,6 +3428,7 @@ button { touch-action: manipulation; }
       this.cfg = cfg;
       this.W = 0; this.H = 0; this.dpr = 1;
       this.clock = 0;
+      this.eruption = null;
       this.nums = [];
       this.particles = [];
       this.rings = [];
@@ -3313,6 +3532,11 @@ button { touch-action: manipulation; }
           }
           this.rings.push({x:ev.x,y:ev.y,r0:22,r1:ev.r,life:0.42,maxLife:0.42,color:'#85fff0',width:5});
           this.rings.push({x:ev.x,y:ev.y,r0:ev.r,r1:30,life:0.48,maxLife:0.48,color:'#b6eaff',width:2});
+        } else if (ev.kind === 'valve') {
+          const color=ev.choice==='vent'?'#72f7eb':'#ffcc6c';
+          for (const r of [90,155]) this.rings.push({x:ev.x,y:ev.y,r0:12,r1:r,life:.46,maxLife:.46,color,width:6});
+        } else if (ev.kind==='eruption') {
+          this.eruption={axis:ev.axis,at:ev.at,start:this.clock};
         } else if (ev.kind === 'impact') {
           for (const r of [this.cfg.nova.inner, this.cfg.nova.outer]) {
             this.rings.push({x:ev.x,y:ev.y,r0:r,r1:r+28,life:0.35,maxLife:0.35,color:'#ff7c50',width:7});
@@ -3405,6 +3629,7 @@ button { touch-action: manipulation; }
       if (state.forge) this._drawForge(ctx, state);
       this._drawPickups(ctx, state, xmin, xmax, ymin, ymax);
       this._drawHaloBase(ctx, state);
+      if (state.pressure) this._drawPressure(ctx,state,zoom,vw,vh);
       if (state.nova) this._drawNova(ctx, state);
       this._drawShots(ctx, state, xmin, xmax, ymin, ymax);
       this._drawEnemies(ctx, state, xmin, xmax, ymin, ymax);
@@ -3422,6 +3647,92 @@ button { touch-action: manipulation; }
       // 屏幕空间：余烬
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       this._drawEmbers(ctx, W, H);
+    }
+
+    // 警戒区固定在世界坐标。进度和阀门寿命只读引擎帧数，爆发余光用渲染时钟。
+    _drawPressure(ctx,state,zoom,vw,vh) {
+      const h=state.pressure, c=this.cfg.rush.pressure, p=state.player;
+      const flash=this.eruption;
+      if (flash && this.clock-flash.start>.32) this.eruption=null;
+      const line=h.line || this.eruption;
+      if (line) {
+        const vertical=line.axis==='x', r=c.halfWidth, span=(vertical?vh:vw)/2+40;
+        const pulse=h.line?(state.tick-line.start)/(line.detonate-line.start):1;
+        ctx.save();
+        ctx.translate(vertical?line.at:p.x,vertical?p.y:line.at);
+        if (!vertical) ctx.rotate(Math.PI/2);
+        if (!h.line) {
+          ctx.globalAlpha=Math.max(0,1-(this.clock-flash.start)/.32);
+          ctx.fillStyle='#ff8446a6';ctx.fillRect(-r,-span,2*r,span*2);
+          ctx.fillStyle='#ffe9a6';ctx.fillRect(-6,-span,12,span*2);
+        } else {
+          const fire=ctx.createLinearGradient(-r,0,r,0);
+          fire.addColorStop(0,'#ff854549');fire.addColorStop(.5,'#ff352632');fire.addColorStop(1,'#ff854549');
+          ctx.fillStyle=fire;ctx.fillRect(-r,-span,2*r,2*span);
+          ctx.save();ctx.beginPath();ctx.rect(-r,-span,2*r,2*span);ctx.clip();
+          ctx.lineWidth=9;ctx.strokeStyle='#ff9c541a';ctx.beginPath();
+          for(let y=-span-2*r;y<span;y+=44){ctx.moveTo(-r,y);ctx.lineTo(r,y+2*r)}
+          ctx.stroke();ctx.restore();
+          ctx.fillStyle='#ff653833';ctx.fillRect(-r*pulse,-span,r*2*pulse,2*span);
+        }
+        for (const sign of [-1,1]) {
+          ctx.fillStyle=h.line?'#ff995a':'#fff0b4';
+          ctx.fillRect(sign*r-2,-span,4,2*span);
+          if(h.line){
+            ctx.fillStyle='#ffdd99';ctx.beginPath();
+            for(let y=-span+(this.clock*55)%78;y<span;y+=78) {
+              ctx.moveTo(sign*(r-11),y);ctx.lineTo(sign*(r-25),y-9);ctx.lineTo(sign*(r-25),y+9);
+            }
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+      if (!h.valves) return;
+      const remaining=(h.valves.until-state.tick)*this.cfg.rules.fixedStep/c.window;
+      for (const id of ['vent','ore']) {
+        const v=h.valves[id], dx=v.x-p.x,dy=v.y-p.y,vent=id==='vent';
+        const col=vent?'#74f7ee':'#ffd078';
+        const edge=Math.min(1,(vw/2-48/zoom)/Math.max(1,Math.abs(dx)),(vh/2-67/zoom)/Math.max(1,Math.abs(dy)));
+        const off=edge<1 && (Math.abs(dx)>vw/2-c.radius || Math.abs(dy)>vh/2-c.radius);
+        ctx.save();
+        ctx.translate(p.x+dx*(off?edge:1),p.y+dy*(off?edge:1));
+        if (off) {
+          ctx.rotate(Math.atan2(dy,dx));ctx.scale(1/zoom,1/zoom);
+          ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(2,8);ctx.lineTo(6,0);ctx.lineTo(2,-8);ctx.closePath();
+          ctx.strokeStyle='#081023';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle=col;ctx.fill();
+          ctx.rotate(-Math.atan2(dy,dx));
+        } else {
+          const r=c.radius;
+          const glow=ctx.createRadialGradient(0,0,r*.48,0,0,r*1.8);
+          glow.addColorStop(0,col+'55');glow.addColorStop(1,col+'00');
+          ctx.fillStyle=glow;ctx.fillRect(-r*2,-r*2,4*r,4*r);
+          ctx.fillStyle=vent?'#0f3540ee':'#40281aee';ctx.strokeStyle=col;ctx.lineWidth=2;
+          ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.stroke();
+          ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,r-8,-TAU/4,TAU*(remaining-.25));ctx.stroke();
+          ctx.save();ctx.rotate(this.clock*.64);
+          ctx.setLineDash([8,11]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r+6,0,TAU);ctx.stroke();ctx.restore();
+          ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=4;ctx.fillStyle=col;
+          if (vent) {
+            ctx.beginPath();ctx.moveTo(0,-27);ctx.bezierCurveTo(-6,-14,-21,0,-18,10);
+            ctx.bezierCurveTo(-12,31,16,27,18,9);ctx.quadraticCurveTo(19,0,0,-27);ctx.fill();
+            ctx.beginPath();ctx.moveTo(-9,5);ctx.quadraticCurveTo(-9,13,-2,14);ctx.strokeStyle='#0f3540';ctx.stroke();
+          } else {
+            ctx.beginPath();ctx.moveTo(-24,5);ctx.lineTo(-10,-17);ctx.lineTo(12,-20);ctx.lineTo(25,0);
+            ctx.lineTo(11,20);ctx.lineTo(-15,17);ctx.closePath();ctx.fill();
+            ctx.strokeStyle='#71401c';ctx.beginPath();ctx.moveTo(-24,5);ctx.lineTo(1,3);
+            ctx.lineTo(12,-20);ctx.moveTo(1,3);ctx.lineTo(11,20);ctx.stroke();
+          }
+          ctx.translate(0,r+8+11/zoom);ctx.scale(1/zoom,1/zoom);
+        }
+        const label=vent?'泄压 · 停火':'取铁 +'+c.bonus;
+        ctx.font='bold '+(this.H<500?11:13)+'px "Microsoft YaHei",sans-serif';
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        const w=ctx.measureText(label).width+16;
+        ctx.fillStyle='#09101af2';ctx.fillRect(-w/2,off?13:-10,w,21);
+        ctx.fillStyle=col;ctx.fillText(label,0,off?24:1);
+        ctx.restore();
+      }
     }
 
     // 锻台与角色处于相同世界坐标。光环外围的进度弧只读取引擎帧数。
@@ -4030,14 +4341,15 @@ button { touch-action: manipulation; }
 
       // 标题场景：炉心与它的星轨、环绕的余烬敌人
       ctx.save();
+      const coreColor=this.cfg.cores[this.idleCore || this.cfg.defaultCore].color;
       const fire = ctx.createRadialGradient(0,0,0,0,0,285);
       fire.addColorStop(0,'#ffbb6099');
-      fire.addColorStop(.32,'#ff652d3a');
+      fire.addColorStop(.42,coreColor+'35');
       fire.addColorStop(1,'#ff652d00');
       ctx.fillStyle = fire;
       ctx.fillRect(-285,-285,570,570);
       for(const r of [76,84,150,216,224,262]){
-        ctx.strokeStyle = r===216?'#ffcc8877':'#ffbb6638';
+        ctx.strokeStyle = r===216?coreColor+'88':'#ffbb6638';
         ctx.lineWidth=1;
         ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();
       }
@@ -4050,6 +4362,16 @@ button { touch-action: manipulation; }
           ctx.beginPath();ctx.moveTo(0,246);ctx.lineTo(4,262);
           ctx.lineTo(0,278);ctx.lineTo(-4,262);ctx.fill();
         }
+      }
+      ctx.restore();
+      // 预览当前炉芯的轮廓与色调，装饰动画只读取渲染时钟。
+      ctx.save();
+      ctx.rotate(-t*.22);
+      ctx.strokeStyle=coreColor;ctx.lineWidth=2;
+      for (let k=0;k<3;k++) {
+        ctx.rotate(TAU/3);ctx.beginPath();ctx.arc(0,0,102,-.7,.7);ctx.stroke();
+        ctx.save();ctx.translate(102,0);ctx.rotate(Math.PI/4);
+        ctx.fillStyle='#181525';ctx.fillRect(-6,-6,12,12);ctx.strokeRect(-6,-6,12,12);ctx.restore();
       }
       ctx.restore();
       const player = { x: 0, y: 0, r: 14, iframe: 0, hurt: 0 };
@@ -4182,6 +4504,7 @@ button { touch-action: manipulation; }
   }
   function showCore(id) {
     const core = C.cores[id];
+    renderer.idleCore=id;
     for (const b of coreButtons.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.core === id));
     $('core-hint').textContent = core.hint + ' · 免伤 ' + core.duration + ' 秒 · 冷却 ' + core.cooldown + ' 秒';
     $('skill-icon').setAttribute('href','#ico-' + id);
@@ -4313,8 +4636,29 @@ button { touch-action: manipulation; }
   function weaponDef(id) { return C.weapons.find(function (w) { return w.id === id; }); }
   function passiveDef(id) { return C.passives.find(function (p) { return p.id === id; }); }
 
+  // 同一物品在选卡、工坊、战斗栏、挑战预设和结算中使用相同的轮廓。
+  const marks={
+    dart:'<path d="M6 23 13 10 29 3 22 19 9 26ZM8 24 3 29M6 17 15 26M11 21 23 9"/><path d="M15 10 29 3 12 20Z" fill="currentColor" stroke="none"/>',
+    halo:'<path d="M8 22Q3 14 12 7L12 14Q18 9 16 2Q27 10 24 22M13 22Q12 17 17 13L20 22" fill="currentColor" stroke="none"/><ellipse cx="16" cy="22" rx="14" ry="5"/><path d="M10 24Q16 31 22 24"/>',
+    orbit:'<ellipse cx="16" cy="16" rx="14" ry="6" transform="rotate(-38 16 16)"/><ellipse cx="16" cy="16" rx="14" ry="6" transform="rotate(38 16 16)"/><circle cx="16" cy="16" r="2" fill="currentColor"/><circle cx="26" cy="9" r="2.5" fill="currentColor"/>',
+    chain:'<path d="M17 3 6 18H15L12 29 27 12H17L22 3Z" fill="currentColor" stroke="none"/><path d="M4 13 9 6M26 21 22 26"/>',
+    might:'<path d="M4 16 16 4 28 16 16 28ZM10 16 16 10 22 16M16 11V22"/>',
+    haste:'<path d="M4 7 13 16 4 25M15 7 24 16 15 25" stroke-width="4"/><path d="M3 16H6"/>',
+    vigor:'<path d="M16 28 5 17C-3 7 10 0 16 10 22 0 35 7 27 17ZM5 16H11L14 12 17 20 20 16H27"/>',
+    armor:'<path d="M16 3 28 8V15Q27 23 16 29 5 23 4 15V8ZM16 9 10 12 11 18 16 22 21 18 22 12Z"/><path d="M16 10V22" stroke-width="3"/>',
+    swift:'<path d="M4 21 14 9 29 5 23 13 14 15 20 17 14 22 9 22 6 27ZM5 11 9 10M2 16 6 15"/>',
+    magnet:'<path d="M5 6H12V17A4 4 0 0 0 20 17V6H27V17A11 11 0 0 1 5 17ZM6 12H11M21 12H26"/>',
+    repair:'<path d="M12 4H20V12H28V20H20V28H12V20H4V12H12Z" fill="currentColor" stroke="none"/>',
+    overdrive:'<path d="M13 2Q16 9 11 14L8 8Q-3 23 13 29Q7 23 17 15Q23 23 18 29Q32 26 27 10L23 15Q23 6 13 2Z" fill="currentColor" stroke="none"/>',
+    ward:'<path d="M16 3 28 8V16Q26 24 16 29 6 24 4 16V8ZM8 16H12L14 11 18 21 20 16H24"/>'
+  };
+  function mark(id) {
+    return '<svg class="item-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(marks[id]||marks.repair)+'</svg>';
+  }
+
   function sourceLabel(src) {
     if (!src) return '未知';
+    if (src==='pressure') return '高压火线';
     if (src === 'boss-nova') return '熔炉之主的炉心震荡';
     if (src === 'wisp-bullet') return '火舌术士的弹幕';
     if (src === 'boss-bullet') return '熔炉之主的弹幕';
@@ -4334,8 +4678,8 @@ button { touch-action: manipulation; }
     try {
       best = Number(localStorage.getItem(key));
       // 首领挑战的规则没有变化，沿用上一版的同组合最快时间。
-      if (C.meta.balanceTag==='B2.4') {
-        for (const tag of ['B2.2','B2.3']) {
+      if (C.meta.balanceTag==='B2.5') {
+        for (const tag of ['B2.2','B2.3','B2.4']) {
           const old=Number(localStorage.getItem('furnace.trial.'+tag+'.'+settings.core+'.'+id));
           if (old>0 && old<=C.trial.limit && (!(best>0)||old<best)) best=old;
         }
@@ -4356,7 +4700,7 @@ button { touch-action: manipulation; }
     $('trial-builds').innerHTML = C.trial.builds.map((kit,i) => {
       const best = trialTime(kit.id);
       const list = [C.rules.startingWeapon,...kit.weapons].map(id => weaponDef(id));
-      const glyphs = list.map(w => '<span style="color:' + w.color + '">' + w.glyph + '</span>').join('');
+      const glyphs = list.map(w => '<span style="color:' + w.color + '">' + mark(w.id) + '</span>').join('');
       return '<button type="button" class="trial-build" data-build="' + kit.id + '" style="--tone:'+kit.color+'">' +
         '<span class="trial-top"><b>' + kit.name + '</b><kbd>' + (i+1) + '</kbd></span>' +
         '<span class="trial-icons">' + glyphs + '</span><span class="trial-weapons">' +
@@ -4385,8 +4729,17 @@ button { touch-action: manipulation; }
     return '<svg class="emblem" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-dasharray="1 6" stroke-width="4" opacity=".42"/>'+glyphs[id]+'</svg>';
   }
 
-  function rushTime(id,seconds) {
-    const key = 'furnace.rush.' + C.meta.balanceTag + '.' + settings.core + '.' + id;
+  let pressureMode=false;
+  const rail=$('wave-rail'), heatStatus=$('heat-status');
+  const segments=rush.waves.map(w=>{
+    const bar=document.createElement('i');
+    bar.style.flex=w.duration;
+    rail.appendChild(bar);
+    return bar;
+  });
+  function rushTime(id,seconds,pressure=pressureMode) {
+    const bucket=pressure?'pressure.'+C.meta.balanceTag:'B2.4';
+    const key = 'furnace.rush.' + bucket + '.' + settings.core + '.' + id;
     try {
       const old = Number(localStorage.getItem(key));
       if (seconds>0 && (!(old>0) || seconds<old)) {
@@ -4397,10 +4750,19 @@ button { touch-action: manipulation; }
     } catch (_) { return null; }
   }
 
-  function openRush() {
+  function openRush(high=false) {
     if (mode!=='title') return;
     mode='rush';
     els.title.classList.add('hidden');
+    showRoutes(high===true);
+    $('screen-rush').classList.remove('hidden');
+  }
+  function showRoutes(high) {
+    pressureMode=high;
+    $('screen-rush').classList.toggle('high',high);
+    $('heat-brief').classList.toggle('hidden',!high);
+    $('heat-bonus').textContent='取铁 +'+rush.pressure.bonus+' · 火线继续';
+    for (const b of $('pressure-switch').children) b.setAttribute('aria-pressed',String(b.dataset.heat===String(Number(high))));
     const boss=rush.waves[rush.waves.length-1];
     $('rush-intro').textContent=C.cores[settings.core].name+'炉芯 · 选一把武器搭配飞刃，撑过 '+(rush.waves.length-1)+' 波，每波 '+rush.waves[0].duration+' 秒，再用 '+boss.duration+' 秒击败首领';
     $('rush-routes').innerHTML=routes.map((id,i)=>{
@@ -4410,8 +4772,7 @@ button { touch-action: manipulation; }
         '<b>'+spec.name+'</b><strong>'+weaponDef(id).name+' Lv.'+rush.evolveLevel+' ＋ '+passiveDef(spec.catalyst).name+' Lv.'+rush.catalystLevel+'</strong>'+
         '<span class="route-note">'+spec.hint+'</span><span class="launch">'+(best?'最快 '+best.toFixed(2)+' 秒':'选择路线')+'　→</span></button>';
     }).join('');
-    $('rush-help').textContent='击杀攒铁料，波间买强化。满足配方后自动进化。';
-    $('screen-rush').classList.remove('hidden');
+    $('rush-help').textContent=high?'走进阀门即可选择。终波没有阀门，注意火线。':'击杀攒铁料，波间买强化。满足配方后自动进化。';
   }
 
   function routePlan(s,cart) {
@@ -4433,15 +4794,16 @@ button { touch-action: manipulation; }
     const left=a.ore-total;
     const health=engine.previewHealth([...basket]);
     const changing=health.hp!==s.player.hp || health.maxHp!==s.player.maxHp;
-    const w=id=>[weaponDef(id).name,'武器 Lv.'+s.weapons[id].level+' → '+(s.weapons[id].level+1),weaponDef(id).glyph,weaponDef(id).color];
-    const ps=id=>[passiveDef(id).name,passiveDef(id).short,passiveDef(id).glyph,passiveDef(id).color];
+    const w=id=>[weaponDef(id).name,'武器 Lv.'+s.weapons[id].level+' → '+(s.weapons[id].level+1),id,weaponDef(id).color];
+    const ps=id=>[passiveDef(id).name,passiveDef(id).short,id,passiveDef(id).color];
     const goods={
       primary:w(a.id), catalyst:ps(cat), dart:w(C.rules.startingWeapon), armor:ps('armor'),
-      repair:['修补','回复 '+Math.ceil(health.repair)+' 生命','＋','#8fe388'],
-      overdrive:['过载','伤害 +'+Math.round(rush.overdriveMight*100)+'% · 生命上限 −'+rush.overdriveHp,'燃','#ff8271'],
-      ward:['防震炉盾','自动挡下一次震荡。躲开或淬火成功时保留。','盾','#80f2d9']
+      repair:['修补','回复 '+Math.ceil(health.repair)+' 生命','repair','#8fe388'],
+      overdrive:['过载','伤害 +'+Math.round(rush.overdriveMight*100)+'% · 生命上限 −'+rush.overdriveHp,'overdrive','#ff8271'],
+      ward:['防震炉盾',s.pressure?'只挡一次首领震荡，不能挡火线。':'自动挡下一次震荡。躲开或淬火成功时保留。','ward','#80f2d9']
     };
-    $('wave-recap').textContent='第 '+wave.wave+' 波完成　'+wave.kills+' 击杀　+'+wave.earned+' 铁料';
+    $('wave-recap').textContent='第 '+wave.wave+' 波完成　'+wave.kills+' 击杀　+'+wave.earned+' 铁料'+
+      (wave.bonus?'（含取铁 +'+wave.bonus+'）':s.pressure?.vented?' · 已泄压':'');
     $('next-title').textContent='下一波 · '+next.name+'　'+next.duration+' 秒';
     $('shop-ore').innerHTML=oreIcon+'<b>'+left+'</b> 剩余铁料';
     $('shop-plan').textContent=routePlan(s,basket)+'　｜　'+(changing?'结账后':'')+'生命 '+Math.ceil(health.hp)+' / '+health.maxHp;
@@ -4452,7 +4814,7 @@ button { touch-action: manipulation; }
       const blocked=!o.available || (!yes && (o.cost>left || (o.id==='repair' && !health.repair)));
       const sold=o.id==='repair'?'生命已满':o.id==='overdrive'?'已安装':'已满级';
       return '<button type="button" data-item="'+o.id+'" aria-pressed="'+yes+'" style="--tone:'+color+'" '+(blocked?'disabled':'')+'>'+
-        '<span class="shop-icon">'+icon+'</span><b>'+name+'</b><span class="price">'+(yes?'✓ ':oreIcon)+o.cost+'</span>'+
+        '<span class="shop-icon">'+mark(icon)+'</span><b>'+name+'</b><span class="price">'+(yes?'✓ ':oreIcon)+o.cost+'</span>'+
         '<span class="shop-desc">'+(o.available && !(o.id==='repair' && !health.repair)?desc:sold)+'</span><kbd>'+(i+1)+'</kbd></button>';
     }).join('');
     $('shop-help').textContent=(a.wave===rush.waves.length-2?'最后一次整备。':'终波前可用 '+rush.prices.ward+' 铁料买炉盾。')+'出战时扣除铁料。';
@@ -4494,7 +4856,7 @@ button { touch-action: manipulation; }
     updateHud();
   }
   function replay(sameSeed) {
-    startRun({trial: engine && engine.state.trial, rush:engine?.state.rush?.id, seed: sameSeed && engine ? engine.seed : undefined});
+    startRun({trial: engine && engine.state.trial, rush:engine?.state.rush?.id,pressure:!!engine?.state.pressure,seed: sameSeed && engine ? engine.seed : undefined});
   }
 
   function clearTransients() {
@@ -4502,6 +4864,7 @@ button { touch-action: manipulation; }
     releaseJoystick();
     renderer.nums.length = 0; renderer.particles.length = 0; renderer.rings.length = 0; renderer.bolts.length = 0;
     renderer.shake = 0;
+    renderer.eruption=null;
   }
 
   function setSpeed(v) {
@@ -4522,7 +4885,11 @@ button { touch-action: manipulation; }
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0; }
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = 0; }
     const seed = (opts.seed !== undefined && opts.seed !== null) ? (opts.seed >>> 0) : randomSeed();
-    engine = new Engine.Run({ seed: seed, core: settings.core, trial:opts.trial, rush:opts.rush, fx: true, timeline: true });
+    engine = new Engine.Run({ seed: seed, core: settings.core, trial:opts.trial, rush:opts.rush, pressure:!!(opts.rush && opts.pressure), fx: true, timeline: true });
+    rail.classList.toggle('hidden',!opts.rush);
+    els.hud.classList.toggle('high',!!engine.state.pressure);
+    heatStatus.classList.add('hidden');
+    els.hud.classList.remove('eruption');
     showCore(engine.state.core);
     autoMode = !!opts.auto;
     assisted = autoMode;
@@ -4634,7 +5001,7 @@ button { touch-action: manipulation; }
       const pips = c.maxLevel ? '<span class="ranks" aria-hidden="true">'+Array.from({length:c.maxLevel},(_,n)=>
         '<i class="'+(n<c.level-1?'owned':n===c.level-1?'next':'')+'"></i>').join('')+'</span>' : '';
       return '<button type="button" class="upcard" data-idx="' + i + '" style="--c:' + c.color + ';animation-delay:' + (i * 45) + 'ms">' +
-        '<div class="card-top"><div class="glyph">' + c.icon + '</div><span class="tag'+(recipe?' recipe':'')+'">' + (recipe || c.tag) + '</span></div>' +
+        '<div class="card-top"><div class="glyph">' + mark(c.id) + '</div><span class="tag'+(recipe?' recipe':'')+'">' + (recipe || c.tag) + '</span></div>' +
         '<div class="card-name">' + c.title + '</div>' +
         '<div class="card-sub">' + c.subtitle + pips + '</div>' +
         '<div class="card-desc">' + c.desc + '</div>' +
@@ -4702,6 +5069,8 @@ button { touch-action: manipulation; }
         $('quench-guide').textContent=routePlan(s)+'。'+rush.routes[a.id].hint+
           (a.wave===rush.waves.length-1 ? (a.ward?'炉盾可挡一次震荡。':a.wardUsed?'炉盾已消耗。':'')+'箭头指向最近的震荡边界，请留意敌人。' : '每击杀 '+rush.killsPerOre+' 只敌人额外获得 1 铁料，波间可购买强化。');
       }
+      if (s.pressure) $('quench-guide').textContent=routePlan(s)+'。在火线爆发前离开橙色区域或淬火。'+
+        (s.flags.bossSpawned?'防震炉盾只能挡震荡。':'蓝阀停火至波末，金阀额外 +'+rush.pressure.bonus+' 铁料。');
       $('control-guide').textContent=coarse.matches?'左半屏拖动 · 右下角淬火 · 轻触选卡':
         'WASD、方向键或按住左键移动　·　空格或右键淬火　·　1–3 选卡';
       els.pause.classList.remove('hidden');
@@ -4765,11 +5134,11 @@ button { touch-action: manipulation; }
     }
     if (s.rush) {
       const a=s.rush, spec=rush.routes[a.id];
-      eyebrow='百炼突围 · '+spec.name+' · 第 '+(a.wave+1)+' 波';
+      eyebrow=(s.pressure?'高压突围':'百炼突围')+' · '+spec.name+' · 第 '+(a.wave+1)+' 波';
       if (result==='timeout') sub='突围时间已到，熔炉之主仍未倒下。';
       if (result==='victory') {
-        const best=!assisted && rushTime(a.id,sum.time);
-        title='突围成功';
+        const best=!assisted && rushTime(a.id,sum.time,!!s.pressure);
+        title=s.pressure?'高压突围成功':'突围成功';
         sub='战斗用时 '+sum.time.toFixed(2)+' 秒。'+(best?'同组合最佳 '+best.toFixed(2)+' 秒。':'');
       }
     }
@@ -4785,14 +5154,16 @@ button { touch-action: manipulation; }
       return '<div class="end-stat"><small>' + it[0] + '</small><b>' + it[1] + '</b></div>';
     }).join('');
     const chips = [];
+    if (sum.pressure) chips.push('<span class="chip" style="--c:#ffbc7d">火线命中 '+sum.pressure.hits+'/'+sum.pressure.lines+
+      ' · 泄压 '+sum.pressure.vents+' · 取铁 +'+sum.pressure.ores*rush.pressure.bonus+'</span>');
     if (s.rush?.evolved) chips.push('<span class="chip" style="--c:'+routeColors[s.rush.id]+'">◆ '+rush.routes[s.rush.id].name+'</span>');
     if (s.rush?.overdrive) chips.push('<span class="chip" style="--c:#ff8271">过载</span>');
     if (sum.rush?.wardBought) chips.push('<span class="chip" style="--c:#80f2d9">炉盾 · '+(sum.rush.wardUsed?'抵挡 1 次':'未消耗')+'</span>');
     C.weapons.forEach(function (w) {
-      if (sum.weapons[w.id] > 0) chips.push('<span class="chip" style="--c:' + w.color + '">' + w.glyph + ' ' + w.name + '<b>Lv.' + sum.weapons[w.id] + '</b></span>');
+      if (sum.weapons[w.id] > 0) chips.push('<span class="chip" style="--c:' + w.color + '">' + mark(w.id) + w.name + '<b>Lv.' + sum.weapons[w.id] + '</b></span>');
     });
     C.passives.forEach(function (p) {
-      if (sum.passives[p.id] > 0) chips.push('<span class="chip" style="--c:' + p.color + '">' + p.glyph + ' ' + p.name + '<b>Lv.' + sum.passives[p.id] + '</b></span>');
+      if (sum.passives[p.id] > 0) chips.push('<span class="chip" style="--c:' + p.color + '">' + mark(p.id) + p.name + '<b>Lv.' + sum.passives[p.id] + '</b></span>');
     });
     els.endBuild.innerHTML = chips.join('');
     const sources = Object.entries(s.stats.damageBySource).sort((a,b) => b[1]-a[1]);
@@ -4826,6 +5197,34 @@ button { touch-action: manipulation; }
   function findBoss(s) {
     for (let i = 0; i < s.enemies.length; i++) if (s.enemies[i].isBoss && !s.enemies[i].dead) return s.enemies[i];
     return null;
+  }
+
+  function updateRushHud(s) {
+    const a=s.rush,h=s.pressure;
+    const ratio=(s.tick-a.start)/(a.deadline-a.start);
+    for (let i=0;i<segments.length;i++) {
+      const bar=segments[i];
+      const fill=i<a.wave?'100%':i>a.wave?'0%':(100*ratio).toFixed(1)+'%';
+      if (bar.style.getPropertyValue('--done')!==fill) bar.style.setProperty('--done',fill);
+    }
+    if (!h) return;
+    let msg='',tone='';
+    const secs=until=>(Math.ceil((until-s.tick)*STEP*10)/10).toFixed(1)+'s';
+    els.hud.classList.toggle('eruption',!!h.line);
+    if (h.line) {
+      const line=h.line, safe=!Engine.inPressure(s.player,line) || s.quench.untilTick>line.detonate;
+      tone=safe?'safe':'danger';
+      msg='火线 '+secs(line.detonate)+' · '+(safe?'已避险':line.axis==='x'?'左右躲开':'上下躲开');
+    } else if (h.valves) {
+      msg='选阀 · '+secs(h.valves.until);
+    } else if (h.vented) {
+      msg='本波已泄压';tone='safe';
+    } else if (h.next+Math.round(rush.pressure.warning/STEP)<a.deadline) {
+      msg='高压 · 火线 '+Math.ceil((h.next-s.tick)*STEP)+'s';
+    }
+    heatStatus.classList.toggle('hidden',!msg);
+    if (heatStatus.textContent!==msg) heatStatus.textContent=msg;
+    if (heatStatus.dataset.tone!==tone) heatStatus.dataset.tone=tone;
   }
 
   function updateHud() {
@@ -4862,6 +5261,7 @@ button { touch-action: manipulation; }
     els.xpText.textContent = Math.floor(p.xp) + ' / ' + p.xpNeed;
     els.time.textContent = fmtClock(s.rush ? Math.max(0,Math.ceil((s.rush.deadline-s.tick)*STEP)) : s.trial ? Math.max(0,Math.ceil(s.timeLimit - s.tick*STEP)) : s.time);
     els.hud.classList.toggle('rush',!!s.rush);
+    if (s.rush) updateRushHud(s);
     els.kills.textContent = fmtNum(s.stats.kills);
 
     // DPS：最近 3 秒滑动窗口
@@ -4917,11 +5317,11 @@ button { touch-action: manipulation; }
         const ww = s.weapons[w.id];
         const magnetic = w.id === 'orbit' && s.derived.magneticGuard;
         const evolved=s.rush?.evolved && s.rush.id===w.id;
-        if (ww) wh += '<div class="slot" style="--c:' + (magnetic ? weaponDef('chain').color : w.color) + '"><span class="glyph">' + (magnetic ? '磁' : w.glyph) + '</span><span class="s-name">' + (evolved ? '◆ '+rush.routes[w.id].name : magnetic ? '磁轨回旋' : w.name) + '</span><span class="s-lvl">Lv.' + ww.level + '</span></div>';
+        if (ww) wh += '<div class="slot" style="--c:' + (magnetic ? weaponDef('chain').color : w.color) + '"><span class="glyph">' + mark(w.id) + '</span><span class="s-name">' + (evolved ? '◆ '+rush.routes[w.id].name : magnetic ? '磁轨回旋' : w.name) + '</span><span class="s-lvl">Lv.' + ww.level + '</span></div>';
       });
       C.passives.forEach(function (ps) {
         const lv = s.passives[ps.id];
-        if (lv > 0) ph += '<div class="slot" style="--c:' + ps.color + '"><span class="glyph">' + ps.glyph + '</span><span class="s-name">' + ps.name + '</span><span class="s-lvl">Lv.' + lv + '</span></div>';
+        if (lv > 0) ph += '<div class="slot" style="--c:' + ps.color + '"><span class="glyph">' + mark(ps.id) + '</span><span class="s-name">' + ps.name + '</span><span class="s-lvl">Lv.' + lv + '</span></div>';
       });
       els.weapons.innerHTML = wh;
       els.passives.innerHTML = ph;
@@ -5071,7 +5471,7 @@ button { touch-action: manipulation; }
     if (e.repeat && (k === 'escape' || k === 'p' || mode === 'upgrade')) return;
     if (mode==='rush') {
       if (k==='escape') showTitle();
-      if (!e.repeat && ['1','2','3'].includes(k)) startRun({rush:routes[Number(k)-1]});
+      if (!e.repeat && ['1','2','3'].includes(k)) startRun({rush:routes[Number(k)-1],pressure:pressureMode});
       return;
     }
     if (mode==='shop') {
@@ -5120,11 +5520,15 @@ button { touch-action: manipulation; }
 
   $('btn-start').addEventListener('click', function () { startRun({ auto: false }); });
   $('btn-trial').addEventListener('click',openTrial);
-  $('btn-rush').addEventListener('click',openRush);
+  $('btn-rush').addEventListener('click',()=>openRush());
+  $('pressure-switch').addEventListener('click',e=>{
+    const b=e.target.closest('[data-heat]');
+    if (mode==='rush' && b) showRoutes(b.dataset.heat==='1');
+  });
   $('rush-back').addEventListener('click',showTitle);
   $('rush-routes').addEventListener('click',e=>{
     const btn=e.target.closest('[data-route]');
-    if (mode==='rush' && btn) startRun({rush:btn.dataset.route});
+    if (mode==='rush' && btn) startRun({rush:btn.dataset.route,pressure:pressureMode});
   });
   $('shop-items').addEventListener('click',e=>{
     const btn=e.target.closest('[data-item]');
@@ -5194,6 +5598,7 @@ button { touch-action: manipulation; }
       quench: s.quenchLog,
       forge: s.forgeLog,
       workshop: s.rush ? s.rush.log : [],
+      ...(s.pressure?{pressure:{choices:s.pressure.choices,events:s.pressure.events}}:{}),
       nova: s.novaLog,
       levelTimes: s.levelTimes,
       timeline: s.timeline,
@@ -5245,12 +5650,16 @@ button { touch-action: manipulation; }
           quench: engine.state.quenchLog.length,
           nova: engine.state.novaIndex,
           ward: engine.state.rush?.ward,
+          warning:engine.state.pressure?.line,
+          valves:engine.state.pressure?.valves,
           stamps: engine.state.stamps,
           boss: engine.state.flags.bossSpawned
         };
         engine.update(STEP, getInput());
         if (engine.state.quenchLog.length > before.quench) audio.play('quench');
         if (engine.state.novaIndex > before.nova) audio.play('nova');
+        if (!before.warning && engine.state.pressure?.line) audio.play('nova');
+        if (before.valves && !engine.state.pressure?.valves && engine.state.pressure.choices.at(-1)?.choice!=='miss') audio.play('forge');
         if (before.ward && !engine.state.rush.ward) audio.play('forge');
         if (engine.state.stamps > before.stamps) audio.play('forge');
         if (engine.state.stats.damageTaken > before.taken) audio.play('hurt');
@@ -5283,9 +5692,9 @@ button { touch-action: manipulation; }
   if (qs.get('autostart') === '1' || qs.get('demo') === '1') {
     const qSpeed = Number(qs.get('speed') || 1);
     const route=qs.get('rush');
-    startRun({ rush:routes.includes(route)?route:null, auto: qs.get('auto') === '1' || qs.get('demo') === '1', seed: qSeed === null ? undefined : qSeed, speed: qSpeed });
+    startRun({ rush:routes.includes(route)?route:null,pressure:qs.get('pressure')==='1', auto: qs.get('auto') === '1' || qs.get('demo') === '1', seed: qSeed === null ? undefined : qSeed, speed: qSpeed });
   } else if (qs.get('mode')==='rush') {
-    openRush();
+    openRush(qs.get('pressure')==='1');
   } else if (qs.get('mode')==='trial') {
     openTrial();
   }

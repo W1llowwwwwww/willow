@@ -39,7 +39,9 @@ const RUSH = arg('rush', null);
 if (RUSH && (!Object.hasOwn(CONFIG.rush.routes,RUSH) || TRIAL)) throw new Error('突围路线错误或模式冲突');
 const FORGE = arg('forge', TRIAL ? 'skip' : 'auto');
 if (!['auto','route','skip'].includes(FORGE)) throw new Error('未知锻台策略');
-const MOVE = {pursueForge: FORGE !== 'skip'};
+const PRESSURE=process.argv.includes('--pressure'), VALVE=arg('valve','auto');
+if ((PRESSURE && !RUSH) || !['auto','vent','ore'].includes(VALVE)) throw new Error('高压模式或选阀策略无效');
+const MOVE = {pursueForge: FORGE !== 'skip',valve:VALVE};
 if (!Object.hasOwn(CONFIG.cores, CORE)) throw new Error('未知炉芯 ' + CORE);
 const DT = CONFIG.rules.fixedStep;
 const MAX_STEPS = Math.ceil(CONFIG.rules.maxTime / DT) + 64;
@@ -57,7 +59,7 @@ for (const p of POLICIES) {
 
 /* ------------------------------ 单局 ------------------------------ */
 function simulateOne(seed, policy) {
-  const run = new Run({ seed: seed, core: CORE, trial: TRIAL, rush:RUSH, fx: false, timeline: true });
+  const run = new Run({ seed: seed, core: CORE, trial: TRIAL, rush:RUSH, pressure:PRESSURE,fx: false, timeline: true });
   const botRng = mulberry32((seed ^ 0xA5A5A5A5) >>> 0);
   let steps = 0;
   while (!run.state.ended) {
@@ -149,6 +151,8 @@ for (let pi = 0; pi < POLICIES.length; pi++) {
       boss_fight_s: sum.bossDownTime !== null ? round(sum.bossDownTime - sum.bossSpawnTime, 2) : null,
       death_source: sum.deathSource || ''
     };
+    if (sum.pressure) Object.assign(row,{heat_lines:sum.pressure.lines,heat_hits:sum.pressure.hits,
+      vents:sum.pressure.vents,ore_valves:sum.pressure.ores});
     if (sum.rush) Object.assign(row, {rush:sum.rush.route, wave:sum.rush.wave, ore_spent:sum.rush.spent,
       ward_bought:Number(sum.rush.wardBought),ward_blocks:Number(sum.rush.wardUsed),
       ore_left:sum.rush.ore, evolution_s:sum.rush.evolvedAt===null?'':round(sum.rush.evolvedAt*DT),
@@ -237,6 +241,7 @@ const summary = {
     runsPerPolicy: RUNS, seedBase: SEED0, policies: POLICIES, dt: DT,
     paired: PAIRED, seedStep: 7919, policyOffset: PAIRED ? 0 : 104729,
     core: CORE, trial: TRIAL, rush:RUSH, forge: FORGE,
+    ...(PRESSURE?{pressure:true,valve:VALVE}:{}),
     elapsedSec: null, variant: VARIANT || 'standard'
   },
   policies: {}
@@ -257,6 +262,7 @@ for (const policy of POLICIES) {
     agg.nova = { total: total('nova_count'), hits, parries, evades,
       iframe: total('nova_count') - hits - parries - evades - wards };
     if (RUSH) agg.ward={bought:total('ward_bought'),blocks:wards};
+    if (PRESSURE) agg.pressure={lines:total('heat_lines'),hits:total('heat_hits'),vents:total('vents'),ores:total('ore_valves')};
   // ---- 武器 / 被动统计 ----
   const weaponStats = {};
   let teamDamage = 0;

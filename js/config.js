@@ -17,8 +17,8 @@
       title: 'Furnace',
       titleEn: 'FURNACE',
       tagline: '躲开弹幕，择机淬火，迎战熔炉之主。',
-      version: '0.6.1',
-      balanceTag: 'B2.4',
+      version: '0.7.0',
+      balanceTag: 'B2.5',
       updated: '2026-12-28'
     },
 
@@ -43,6 +43,11 @@
       baseOre: 4, killsPerOre: 33, maxKillOre: 6, eliteOre: 3,
       heal: 45, overdriveMight: .25, overdriveHp: 20,
       prices: {primary:4, catalyst:3, dart:4, armor:3, repair:2, overdrive:5, ward:4},
+      // 可选高压模式。时间单位为战斗秒，火线判定使用角色中心。
+      pressure: {
+        first:4, interval:8, warning:1.6, halfWidth:190, damage:27,
+        open:8, window:10, distance:285, radius:54, bonus:2
+      },
       routes: {
         halo: {name:'熔潮', catalyst:'vigor', every:3, radius:1.65, damage:1.75,
           hint:'每三次光环脉冲，额外爆发一圈远距离火浪。'},

@@ -170,11 +170,12 @@
       this._addWeapon(CONFIG.rules.startingWeapon, 1);
       if (options.rush && options.trial) throw new Error('不能同时进入两种挑战');
       if (options.trial) this._startTrial(options.trial);
-      if (options.rush) this._startRush(options.rush);
+      if (options.pressure && !options.rush) throw new Error('高压仅适用于百炼突围');
+      if (options.rush) this._startRush(options.rush,options.pressure);
     }
 
     // 突围的波次、锻造和进化都使用战斗时间，选卡和整备期间冻结。
-    _startRush(id) {
+    _startRush(id,pressure) {
       const cfg = CONFIG.rush, s = this.state;
       if (!Object.hasOwn(cfg.routes,id)) throw new Error('未知突围路线');
       this.eventIndex = CONFIG.events.length;
@@ -182,6 +183,7 @@
       s.rush = {id, wave:-1, start:0, deadline:0, ore:0, spent:0, shop:false, log:[],
         evolved:false, evolvedAt:null, triggers:0, pulses:0, overdrive:false,
         ward:false, wardUsed:false};
+      if (pressure) s.pressure={line:null, valves:null, choices:[], events:[], bonus:0, hits:0};
       this._addWeapon(CONFIG.rules.startingWeapon,cfg.dartLevel);
       this._addWeapon(id,cfg.weaponLevel);
       s.player.level = cfg.dartLevel + cfg.weaponLevel;
@@ -198,6 +200,13 @@
       a.deadline = a.start + Math.round(w.duration / CONFIG.rules.fixedStep);
       a.initialKills = s.stats.kills;
       a.initialElites = s.stats.eliteKills;
+      if (s.pressure) {
+        const h=s.pressure, cfgP=cfg.pressure;
+        h.next=a.start+Math.round(cfgP.first/CONFIG.rules.fixedStep);
+        h.openAt=a.wave===cfg.waves.length-1 ? null : a.start+Math.round(cfgP.open/CONFIG.rules.fixedStep);
+        h.line=h.valves=null;
+        h.vented=false; h.bonus=0; h.count=0;
+      }
       s.spawnBudget = 0;
       s.waveOffset = w.scaling - s.time;
       if (w.special) this._spawnEnemy(w.special,p.x,p.y-cfg.specialDistance);
@@ -219,11 +228,57 @@
       return wk.keys[wk.keys.length-1];
     }
 
+    // 每波独立派生阀门位置和首条火线的方向，不推进战斗随机数。
+    _updatePressure() {
+      const s=this.state, h=s.pressure, a=s.rush, p=s.player, c=CONFIG.rush.pressure;
+      if (!h || h.vented) return;
+      const ticks=sec=>Math.round(sec/CONFIG.rules.fixedStep);
+      if (h.openAt!==null && s.tick>=h.openAt) {
+        h.openAt=null;
+        const rand=mulberry32((s.seed ^ Math.imul(a.wave+1,0x9e3779b9))>>>0);
+        const angle=(rand()-.5)*Math.PI/3+(rand()<.5?Math.PI:0);
+        const dx=Math.cos(angle)*c.distance,dy=Math.sin(angle)*c.distance;
+        h.valves={until:s.tick+ticks(c.window),vent:{x:p.x+dx,y:p.y+dy},ore:{x:p.x-dx,y:p.y-dy}};
+      }
+      const v=h.valves;
+      if (v) {
+        const near=o=>(o.x-p.x)**2+(o.y-p.y)**2<=c.radius**2;
+        const choice=s.tick>=v.until?'miss':near(v.vent)?'vent':near(v.ore)?'ore':null;
+        if (choice) {
+          h.valves=null;
+          h.choices.push({tick:s.tick,wave:a.wave+1,choice});
+          if (choice==='vent') {
+            h.vented=true;
+            h.line=null;
+            this._notice('泄压完成','本波不再喷发火线');
+          } else if (choice==='ore') {
+            h.bonus=c.bonus;
+            this._notice('取铁成功','波末额外 +'+c.bonus+' 铁料，火线继续');
+          }
+          if (choice!=='miss') this._fx({kind:'valve',choice,x:p.x,y:p.y});
+          if (h.vented) return;
+        }
+      }
+      if (h.line && s.tick>=h.line.detonate) {
+        const line=h.line;
+        h.line=null;
+        const outcome=!inPressure(p,line)?'evaded':s.tick<s.quench.untilTick?'quenched':p.iframe>0?'iframe':'hit';
+        h.events.push({tick:s.tick,wave:a.wave+1,axis:line.axis,outcome});
+        this._fx({kind:'eruption',axis:line.axis,at:line.at});
+        if (outcome==='hit') {h.hits++;this._hurtPlayer(c.damage,'pressure');}
+        else if (outcome==='quenched') this._counter();
+      }
+      if (s.ended || h.line || s.tick<h.next || s.tick+ticks(c.warning)>=a.deadline) return;
+      const axis=((s.seed+a.wave+h.count++)&1)?'x':'y';
+      h.line={axis,at:p[axis],start:s.tick,detonate:s.tick+ticks(c.warning)};
+      h.next=s.tick+ticks(c.interval);
+    }
+
     waveReward() {
       const cfg = CONFIG.rush, s = this.state, a = s.rush;
       if (!a || a.wave === cfg.waves.length-1) return 0;
       return cfg.baseOre + Math.min(cfg.maxKillOre,Math.floor((s.stats.kills-a.initialKills)/cfg.killsPerOre))
-        + (s.stats.eliteKills-a.initialElites)*cfg.eliteOre;
+        + (s.stats.eliteKills-a.initialElites)*cfg.eliteOre+(s.pressure?.bonus||0);
     }
 
     _endWave() {
@@ -232,6 +287,10 @@
       a.ore += earned;
       a.shop = true;
       a.log.push({wave:a.wave+1,kills:s.stats.kills-a.initialKills,earned,before:a.ore});
+      if (s.pressure) {
+        a.log.at(-1).bonus=s.pressure.bonus;
+        s.pressure.line=s.pressure.valves=null;
+      }
       // 未捡晶石保留原位，避免在切换界面时连续弹出多次升级。
       s.enemies.length = s.shots.length = s.eShots.length = 0;
     }
@@ -618,6 +677,7 @@
       this._updateWeapons(dt);
       if (!s.ended) this._updateShots(dt);
       if (!s.ended && s.flags.bossSpawned) this._updateNova();
+      if (!s.ended && s.pressure) this._updatePressure();
       if (!s.ended) this._updateEnemies(dt);
       if (!s.ended) this._updateEnemyShots(dt);
       if (!s.ended) this._updateForge();
@@ -1243,6 +1303,9 @@
         rush: s.rush ? {route:s.rush.id, wave:s.rush.wave+1, evolvedAt:s.rush.evolvedAt,
           triggers:s.rush.triggers, ore:s.rush.ore, spent:s.rush.spent, overdrive:s.rush.overdrive,
           wardBought:s.rush.ward || s.rush.wardUsed, wardUsed:s.rush.wardUsed} : null,
+        ...(s.pressure?{pressure:{lines:s.pressure.events.length,hits:s.pressure.hits,
+          vents:s.pressure.choices.filter(v=>v.choice==='vent').length,
+          ores:s.pressure.choices.filter(v=>v.choice==='ore').length}}:{}),
         counterDamage: Math.round(s.stats.byWeapon.riposte.dmg),
         quenchShots: s.stats.quenchShots, quenchGems: s.stats.quenchGems,
         novaHits: s.novaLog.filter(evt => evt.outcome === 'hit').length,
@@ -1269,6 +1332,10 @@
     const inward=dist-CONFIG.nova.inner <= CONFIG.nova.outer-dist;
     const direction=inward ? -1 : 1;
     return {inward,x:direction*dx/dist,y:direction*dy/dist};
+  }
+
+  function inPressure(p,line) {
+    return !!line && Math.abs(p[line.axis]-line.at)<=CONFIG.rush.pressure.halfWidth;
   }
 
   function inNova(p, ring) {
@@ -1328,6 +1395,7 @@
   return {
     Run: Run,
     inNova: inNova,
+    inPressure: inPressure,
     novaExit: novaExit,
     xpNeed: xpNeed,
     hpMultAt: hpMultAt,

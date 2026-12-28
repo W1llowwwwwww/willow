@@ -77,6 +77,7 @@
   }
   function showCore(id) {
     const core = C.cores[id];
+    renderer.idleCore=id;
     for (const b of coreButtons.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.core === id));
     $('core-hint').textContent = core.hint + ' · 免伤 ' + core.duration + ' 秒 · 冷却 ' + core.cooldown + ' 秒';
     $('skill-icon').setAttribute('href','#ico-' + id);
@@ -208,8 +209,29 @@
   function weaponDef(id) { return C.weapons.find(function (w) { return w.id === id; }); }
   function passiveDef(id) { return C.passives.find(function (p) { return p.id === id; }); }
 
+  // 同一物品在选卡、工坊、战斗栏、挑战预设和结算中使用相同的轮廓。
+  const marks={
+    dart:'<path d="M6 23 13 10 29 3 22 19 9 26ZM8 24 3 29M6 17 15 26M11 21 23 9"/><path d="M15 10 29 3 12 20Z" fill="currentColor" stroke="none"/>',
+    halo:'<path d="M8 22Q3 14 12 7L12 14Q18 9 16 2Q27 10 24 22M13 22Q12 17 17 13L20 22" fill="currentColor" stroke="none"/><ellipse cx="16" cy="22" rx="14" ry="5"/><path d="M10 24Q16 31 22 24"/>',
+    orbit:'<ellipse cx="16" cy="16" rx="14" ry="6" transform="rotate(-38 16 16)"/><ellipse cx="16" cy="16" rx="14" ry="6" transform="rotate(38 16 16)"/><circle cx="16" cy="16" r="2" fill="currentColor"/><circle cx="26" cy="9" r="2.5" fill="currentColor"/>',
+    chain:'<path d="M17 3 6 18H15L12 29 27 12H17L22 3Z" fill="currentColor" stroke="none"/><path d="M4 13 9 6M26 21 22 26"/>',
+    might:'<path d="M4 16 16 4 28 16 16 28ZM10 16 16 10 22 16M16 11V22"/>',
+    haste:'<path d="M4 7 13 16 4 25M15 7 24 16 15 25" stroke-width="4"/><path d="M3 16H6"/>',
+    vigor:'<path d="M16 28 5 17C-3 7 10 0 16 10 22 0 35 7 27 17ZM5 16H11L14 12 17 20 20 16H27"/>',
+    armor:'<path d="M16 3 28 8V15Q27 23 16 29 5 23 4 15V8ZM16 9 10 12 11 18 16 22 21 18 22 12Z"/><path d="M16 10V22" stroke-width="3"/>',
+    swift:'<path d="M4 21 14 9 29 5 23 13 14 15 20 17 14 22 9 22 6 27ZM5 11 9 10M2 16 6 15"/>',
+    magnet:'<path d="M5 6H12V17A4 4 0 0 0 20 17V6H27V17A11 11 0 0 1 5 17ZM6 12H11M21 12H26"/>',
+    repair:'<path d="M12 4H20V12H28V20H20V28H12V20H4V12H12Z" fill="currentColor" stroke="none"/>',
+    overdrive:'<path d="M13 2Q16 9 11 14L8 8Q-3 23 13 29Q7 23 17 15Q23 23 18 29Q32 26 27 10L23 15Q23 6 13 2Z" fill="currentColor" stroke="none"/>',
+    ward:'<path d="M16 3 28 8V16Q26 24 16 29 6 24 4 16V8ZM8 16H12L14 11 18 21 20 16H24"/>'
+  };
+  function mark(id) {
+    return '<svg class="item-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(marks[id]||marks.repair)+'</svg>';
+  }
+
   function sourceLabel(src) {
     if (!src) return '未知';
+    if (src==='pressure') return '高压火线';
     if (src === 'boss-nova') return '熔炉之主的炉心震荡';
     if (src === 'wisp-bullet') return '火舌术士的弹幕';
     if (src === 'boss-bullet') return '熔炉之主的弹幕';
@@ -229,8 +251,8 @@
     try {
       best = Number(localStorage.getItem(key));
       // 首领挑战的规则没有变化，沿用上一版的同组合最快时间。
-      if (C.meta.balanceTag==='B2.4') {
-        for (const tag of ['B2.2','B2.3']) {
+      if (C.meta.balanceTag==='B2.5') {
+        for (const tag of ['B2.2','B2.3','B2.4']) {
           const old=Number(localStorage.getItem('furnace.trial.'+tag+'.'+settings.core+'.'+id));
           if (old>0 && old<=C.trial.limit && (!(best>0)||old<best)) best=old;
         }
@@ -251,7 +273,7 @@
     $('trial-builds').innerHTML = C.trial.builds.map((kit,i) => {
       const best = trialTime(kit.id);
       const list = [C.rules.startingWeapon,...kit.weapons].map(id => weaponDef(id));
-      const glyphs = list.map(w => '<span style="color:' + w.color + '">' + w.glyph + '</span>').join('');
+      const glyphs = list.map(w => '<span style="color:' + w.color + '">' + mark(w.id) + '</span>').join('');
       return '<button type="button" class="trial-build" data-build="' + kit.id + '" style="--tone:'+kit.color+'">' +
         '<span class="trial-top"><b>' + kit.name + '</b><kbd>' + (i+1) + '</kbd></span>' +
         '<span class="trial-icons">' + glyphs + '</span><span class="trial-weapons">' +
@@ -280,8 +302,17 @@
     return '<svg class="emblem" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-dasharray="1 6" stroke-width="4" opacity=".42"/>'+glyphs[id]+'</svg>';
   }
 
-  function rushTime(id,seconds) {
-    const key = 'furnace.rush.' + C.meta.balanceTag + '.' + settings.core + '.' + id;
+  let pressureMode=false;
+  const rail=$('wave-rail'), heatStatus=$('heat-status');
+  const segments=rush.waves.map(w=>{
+    const bar=document.createElement('i');
+    bar.style.flex=w.duration;
+    rail.appendChild(bar);
+    return bar;
+  });
+  function rushTime(id,seconds,pressure=pressureMode) {
+    const bucket=pressure?'pressure.'+C.meta.balanceTag:'B2.4';
+    const key = 'furnace.rush.' + bucket + '.' + settings.core + '.' + id;
     try {
       const old = Number(localStorage.getItem(key));
       if (seconds>0 && (!(old>0) || seconds<old)) {
@@ -292,10 +323,19 @@
     } catch (_) { return null; }
   }
 
-  function openRush() {
+  function openRush(high=false) {
     if (mode!=='title') return;
     mode='rush';
     els.title.classList.add('hidden');
+    showRoutes(high===true);
+    $('screen-rush').classList.remove('hidden');
+  }
+  function showRoutes(high) {
+    pressureMode=high;
+    $('screen-rush').classList.toggle('high',high);
+    $('heat-brief').classList.toggle('hidden',!high);
+    $('heat-bonus').textContent='取铁 +'+rush.pressure.bonus+' · 火线继续';
+    for (const b of $('pressure-switch').children) b.setAttribute('aria-pressed',String(b.dataset.heat===String(Number(high))));
     const boss=rush.waves[rush.waves.length-1];
     $('rush-intro').textContent=C.cores[settings.core].name+'炉芯 · 选一把武器搭配飞刃，撑过 '+(rush.waves.length-1)+' 波，每波 '+rush.waves[0].duration+' 秒，再用 '+boss.duration+' 秒击败首领';
     $('rush-routes').innerHTML=routes.map((id,i)=>{
@@ -305,8 +345,7 @@
         '<b>'+spec.name+'</b><strong>'+weaponDef(id).name+' Lv.'+rush.evolveLevel+' ＋ '+passiveDef(spec.catalyst).name+' Lv.'+rush.catalystLevel+'</strong>'+
         '<span class="route-note">'+spec.hint+'</span><span class="launch">'+(best?'最快 '+best.toFixed(2)+' 秒':'选择路线')+'　→</span></button>';
     }).join('');
-    $('rush-help').textContent='击杀攒铁料，波间买强化。满足配方后自动进化。';
-    $('screen-rush').classList.remove('hidden');
+    $('rush-help').textContent=high?'走进阀门即可选择。终波没有阀门，注意火线。':'击杀攒铁料，波间买强化。满足配方后自动进化。';
   }
 
   function routePlan(s,cart) {
@@ -328,15 +367,16 @@
     const left=a.ore-total;
     const health=engine.previewHealth([...basket]);
     const changing=health.hp!==s.player.hp || health.maxHp!==s.player.maxHp;
-    const w=id=>[weaponDef(id).name,'武器 Lv.'+s.weapons[id].level+' → '+(s.weapons[id].level+1),weaponDef(id).glyph,weaponDef(id).color];
-    const ps=id=>[passiveDef(id).name,passiveDef(id).short,passiveDef(id).glyph,passiveDef(id).color];
+    const w=id=>[weaponDef(id).name,'武器 Lv.'+s.weapons[id].level+' → '+(s.weapons[id].level+1),id,weaponDef(id).color];
+    const ps=id=>[passiveDef(id).name,passiveDef(id).short,id,passiveDef(id).color];
     const goods={
       primary:w(a.id), catalyst:ps(cat), dart:w(C.rules.startingWeapon), armor:ps('armor'),
-      repair:['修补','回复 '+Math.ceil(health.repair)+' 生命','＋','#8fe388'],
-      overdrive:['过载','伤害 +'+Math.round(rush.overdriveMight*100)+'% · 生命上限 −'+rush.overdriveHp,'燃','#ff8271'],
-      ward:['防震炉盾','自动挡下一次震荡。躲开或淬火成功时保留。','盾','#80f2d9']
+      repair:['修补','回复 '+Math.ceil(health.repair)+' 生命','repair','#8fe388'],
+      overdrive:['过载','伤害 +'+Math.round(rush.overdriveMight*100)+'% · 生命上限 −'+rush.overdriveHp,'overdrive','#ff8271'],
+      ward:['防震炉盾',s.pressure?'只挡一次首领震荡，不能挡火线。':'自动挡下一次震荡。躲开或淬火成功时保留。','ward','#80f2d9']
     };
-    $('wave-recap').textContent='第 '+wave.wave+' 波完成　'+wave.kills+' 击杀　+'+wave.earned+' 铁料';
+    $('wave-recap').textContent='第 '+wave.wave+' 波完成　'+wave.kills+' 击杀　+'+wave.earned+' 铁料'+
+      (wave.bonus?'（含取铁 +'+wave.bonus+'）':s.pressure?.vented?' · 已泄压':'');
     $('next-title').textContent='下一波 · '+next.name+'　'+next.duration+' 秒';
     $('shop-ore').innerHTML=oreIcon+'<b>'+left+'</b> 剩余铁料';
     $('shop-plan').textContent=routePlan(s,basket)+'　｜　'+(changing?'结账后':'')+'生命 '+Math.ceil(health.hp)+' / '+health.maxHp;
@@ -347,7 +387,7 @@
       const blocked=!o.available || (!yes && (o.cost>left || (o.id==='repair' && !health.repair)));
       const sold=o.id==='repair'?'生命已满':o.id==='overdrive'?'已安装':'已满级';
       return '<button type="button" data-item="'+o.id+'" aria-pressed="'+yes+'" style="--tone:'+color+'" '+(blocked?'disabled':'')+'>'+
-        '<span class="shop-icon">'+icon+'</span><b>'+name+'</b><span class="price">'+(yes?'✓ ':oreIcon)+o.cost+'</span>'+
+        '<span class="shop-icon">'+mark(icon)+'</span><b>'+name+'</b><span class="price">'+(yes?'✓ ':oreIcon)+o.cost+'</span>'+
         '<span class="shop-desc">'+(o.available && !(o.id==='repair' && !health.repair)?desc:sold)+'</span><kbd>'+(i+1)+'</kbd></button>';
     }).join('');
     $('shop-help').textContent=(a.wave===rush.waves.length-2?'最后一次整备。':'终波前可用 '+rush.prices.ward+' 铁料买炉盾。')+'出战时扣除铁料。';
@@ -389,7 +429,7 @@
     updateHud();
   }
   function replay(sameSeed) {
-    startRun({trial: engine && engine.state.trial, rush:engine?.state.rush?.id, seed: sameSeed && engine ? engine.seed : undefined});
+    startRun({trial: engine && engine.state.trial, rush:engine?.state.rush?.id,pressure:!!engine?.state.pressure,seed: sameSeed && engine ? engine.seed : undefined});
   }
 
   function clearTransients() {
@@ -397,6 +437,7 @@
     releaseJoystick();
     renderer.nums.length = 0; renderer.particles.length = 0; renderer.rings.length = 0; renderer.bolts.length = 0;
     renderer.shake = 0;
+    renderer.eruption=null;
   }
 
   function setSpeed(v) {
@@ -417,7 +458,11 @@
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0; }
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = 0; }
     const seed = (opts.seed !== undefined && opts.seed !== null) ? (opts.seed >>> 0) : randomSeed();
-    engine = new Engine.Run({ seed: seed, core: settings.core, trial:opts.trial, rush:opts.rush, fx: true, timeline: true });
+    engine = new Engine.Run({ seed: seed, core: settings.core, trial:opts.trial, rush:opts.rush, pressure:!!(opts.rush && opts.pressure), fx: true, timeline: true });
+    rail.classList.toggle('hidden',!opts.rush);
+    els.hud.classList.toggle('high',!!engine.state.pressure);
+    heatStatus.classList.add('hidden');
+    els.hud.classList.remove('eruption');
     showCore(engine.state.core);
     autoMode = !!opts.auto;
     assisted = autoMode;
@@ -529,7 +574,7 @@
       const pips = c.maxLevel ? '<span class="ranks" aria-hidden="true">'+Array.from({length:c.maxLevel},(_,n)=>
         '<i class="'+(n<c.level-1?'owned':n===c.level-1?'next':'')+'"></i>').join('')+'</span>' : '';
       return '<button type="button" class="upcard" data-idx="' + i + '" style="--c:' + c.color + ';animation-delay:' + (i * 45) + 'ms">' +
-        '<div class="card-top"><div class="glyph">' + c.icon + '</div><span class="tag'+(recipe?' recipe':'')+'">' + (recipe || c.tag) + '</span></div>' +
+        '<div class="card-top"><div class="glyph">' + mark(c.id) + '</div><span class="tag'+(recipe?' recipe':'')+'">' + (recipe || c.tag) + '</span></div>' +
         '<div class="card-name">' + c.title + '</div>' +
         '<div class="card-sub">' + c.subtitle + pips + '</div>' +
         '<div class="card-desc">' + c.desc + '</div>' +
@@ -597,6 +642,8 @@
         $('quench-guide').textContent=routePlan(s)+'。'+rush.routes[a.id].hint+
           (a.wave===rush.waves.length-1 ? (a.ward?'炉盾可挡一次震荡。':a.wardUsed?'炉盾已消耗。':'')+'箭头指向最近的震荡边界，请留意敌人。' : '每击杀 '+rush.killsPerOre+' 只敌人额外获得 1 铁料，波间可购买强化。');
       }
+      if (s.pressure) $('quench-guide').textContent=routePlan(s)+'。在火线爆发前离开橙色区域或淬火。'+
+        (s.flags.bossSpawned?'防震炉盾只能挡震荡。':'蓝阀停火至波末，金阀额外 +'+rush.pressure.bonus+' 铁料。');
       $('control-guide').textContent=coarse.matches?'左半屏拖动 · 右下角淬火 · 轻触选卡':
         'WASD、方向键或按住左键移动　·　空格或右键淬火　·　1–3 选卡';
       els.pause.classList.remove('hidden');
@@ -660,11 +707,11 @@
     }
     if (s.rush) {
       const a=s.rush, spec=rush.routes[a.id];
-      eyebrow='百炼突围 · '+spec.name+' · 第 '+(a.wave+1)+' 波';
+      eyebrow=(s.pressure?'高压突围':'百炼突围')+' · '+spec.name+' · 第 '+(a.wave+1)+' 波';
       if (result==='timeout') sub='突围时间已到，熔炉之主仍未倒下。';
       if (result==='victory') {
-        const best=!assisted && rushTime(a.id,sum.time);
-        title='突围成功';
+        const best=!assisted && rushTime(a.id,sum.time,!!s.pressure);
+        title=s.pressure?'高压突围成功':'突围成功';
         sub='战斗用时 '+sum.time.toFixed(2)+' 秒。'+(best?'同组合最佳 '+best.toFixed(2)+' 秒。':'');
       }
     }
@@ -680,14 +727,16 @@
       return '<div class="end-stat"><small>' + it[0] + '</small><b>' + it[1] + '</b></div>';
     }).join('');
     const chips = [];
+    if (sum.pressure) chips.push('<span class="chip" style="--c:#ffbc7d">火线命中 '+sum.pressure.hits+'/'+sum.pressure.lines+
+      ' · 泄压 '+sum.pressure.vents+' · 取铁 +'+sum.pressure.ores*rush.pressure.bonus+'</span>');
     if (s.rush?.evolved) chips.push('<span class="chip" style="--c:'+routeColors[s.rush.id]+'">◆ '+rush.routes[s.rush.id].name+'</span>');
     if (s.rush?.overdrive) chips.push('<span class="chip" style="--c:#ff8271">过载</span>');
     if (sum.rush?.wardBought) chips.push('<span class="chip" style="--c:#80f2d9">炉盾 · '+(sum.rush.wardUsed?'抵挡 1 次':'未消耗')+'</span>');
     C.weapons.forEach(function (w) {
-      if (sum.weapons[w.id] > 0) chips.push('<span class="chip" style="--c:' + w.color + '">' + w.glyph + ' ' + w.name + '<b>Lv.' + sum.weapons[w.id] + '</b></span>');
+      if (sum.weapons[w.id] > 0) chips.push('<span class="chip" style="--c:' + w.color + '">' + mark(w.id) + w.name + '<b>Lv.' + sum.weapons[w.id] + '</b></span>');
     });
     C.passives.forEach(function (p) {
-      if (sum.passives[p.id] > 0) chips.push('<span class="chip" style="--c:' + p.color + '">' + p.glyph + ' ' + p.name + '<b>Lv.' + sum.passives[p.id] + '</b></span>');
+      if (sum.passives[p.id] > 0) chips.push('<span class="chip" style="--c:' + p.color + '">' + mark(p.id) + p.name + '<b>Lv.' + sum.passives[p.id] + '</b></span>');
     });
     els.endBuild.innerHTML = chips.join('');
     const sources = Object.entries(s.stats.damageBySource).sort((a,b) => b[1]-a[1]);
@@ -721,6 +770,34 @@
   function findBoss(s) {
     for (let i = 0; i < s.enemies.length; i++) if (s.enemies[i].isBoss && !s.enemies[i].dead) return s.enemies[i];
     return null;
+  }
+
+  function updateRushHud(s) {
+    const a=s.rush,h=s.pressure;
+    const ratio=(s.tick-a.start)/(a.deadline-a.start);
+    for (let i=0;i<segments.length;i++) {
+      const bar=segments[i];
+      const fill=i<a.wave?'100%':i>a.wave?'0%':(100*ratio).toFixed(1)+'%';
+      if (bar.style.getPropertyValue('--done')!==fill) bar.style.setProperty('--done',fill);
+    }
+    if (!h) return;
+    let msg='',tone='';
+    const secs=until=>(Math.ceil((until-s.tick)*STEP*10)/10).toFixed(1)+'s';
+    els.hud.classList.toggle('eruption',!!h.line);
+    if (h.line) {
+      const line=h.line, safe=!Engine.inPressure(s.player,line) || s.quench.untilTick>line.detonate;
+      tone=safe?'safe':'danger';
+      msg='火线 '+secs(line.detonate)+' · '+(safe?'已避险':line.axis==='x'?'左右躲开':'上下躲开');
+    } else if (h.valves) {
+      msg='选阀 · '+secs(h.valves.until);
+    } else if (h.vented) {
+      msg='本波已泄压';tone='safe';
+    } else if (h.next+Math.round(rush.pressure.warning/STEP)<a.deadline) {
+      msg='高压 · 火线 '+Math.ceil((h.next-s.tick)*STEP)+'s';
+    }
+    heatStatus.classList.toggle('hidden',!msg);
+    if (heatStatus.textContent!==msg) heatStatus.textContent=msg;
+    if (heatStatus.dataset.tone!==tone) heatStatus.dataset.tone=tone;
   }
 
   function updateHud() {
@@ -757,6 +834,7 @@
     els.xpText.textContent = Math.floor(p.xp) + ' / ' + p.xpNeed;
     els.time.textContent = fmtClock(s.rush ? Math.max(0,Math.ceil((s.rush.deadline-s.tick)*STEP)) : s.trial ? Math.max(0,Math.ceil(s.timeLimit - s.tick*STEP)) : s.time);
     els.hud.classList.toggle('rush',!!s.rush);
+    if (s.rush) updateRushHud(s);
     els.kills.textContent = fmtNum(s.stats.kills);
 
     // DPS：最近 3 秒滑动窗口
@@ -812,11 +890,11 @@
         const ww = s.weapons[w.id];
         const magnetic = w.id === 'orbit' && s.derived.magneticGuard;
         const evolved=s.rush?.evolved && s.rush.id===w.id;
-        if (ww) wh += '<div class="slot" style="--c:' + (magnetic ? weaponDef('chain').color : w.color) + '"><span class="glyph">' + (magnetic ? '磁' : w.glyph) + '</span><span class="s-name">' + (evolved ? '◆ '+rush.routes[w.id].name : magnetic ? '磁轨回旋' : w.name) + '</span><span class="s-lvl">Lv.' + ww.level + '</span></div>';
+        if (ww) wh += '<div class="slot" style="--c:' + (magnetic ? weaponDef('chain').color : w.color) + '"><span class="glyph">' + mark(w.id) + '</span><span class="s-name">' + (evolved ? '◆ '+rush.routes[w.id].name : magnetic ? '磁轨回旋' : w.name) + '</span><span class="s-lvl">Lv.' + ww.level + '</span></div>';
       });
       C.passives.forEach(function (ps) {
         const lv = s.passives[ps.id];
-        if (lv > 0) ph += '<div class="slot" style="--c:' + ps.color + '"><span class="glyph">' + ps.glyph + '</span><span class="s-name">' + ps.name + '</span><span class="s-lvl">Lv.' + lv + '</span></div>';
+        if (lv > 0) ph += '<div class="slot" style="--c:' + ps.color + '"><span class="glyph">' + mark(ps.id) + '</span><span class="s-name">' + ps.name + '</span><span class="s-lvl">Lv.' + lv + '</span></div>';
       });
       els.weapons.innerHTML = wh;
       els.passives.innerHTML = ph;
@@ -966,7 +1044,7 @@
     if (e.repeat && (k === 'escape' || k === 'p' || mode === 'upgrade')) return;
     if (mode==='rush') {
       if (k==='escape') showTitle();
-      if (!e.repeat && ['1','2','3'].includes(k)) startRun({rush:routes[Number(k)-1]});
+      if (!e.repeat && ['1','2','3'].includes(k)) startRun({rush:routes[Number(k)-1],pressure:pressureMode});
       return;
     }
     if (mode==='shop') {
@@ -1015,11 +1093,15 @@
 
   $('btn-start').addEventListener('click', function () { startRun({ auto: false }); });
   $('btn-trial').addEventListener('click',openTrial);
-  $('btn-rush').addEventListener('click',openRush);
+  $('btn-rush').addEventListener('click',()=>openRush());
+  $('pressure-switch').addEventListener('click',e=>{
+    const b=e.target.closest('[data-heat]');
+    if (mode==='rush' && b) showRoutes(b.dataset.heat==='1');
+  });
   $('rush-back').addEventListener('click',showTitle);
   $('rush-routes').addEventListener('click',e=>{
     const btn=e.target.closest('[data-route]');
-    if (mode==='rush' && btn) startRun({rush:btn.dataset.route});
+    if (mode==='rush' && btn) startRun({rush:btn.dataset.route,pressure:pressureMode});
   });
   $('shop-items').addEventListener('click',e=>{
     const btn=e.target.closest('[data-item]');
@@ -1089,6 +1171,7 @@
       quench: s.quenchLog,
       forge: s.forgeLog,
       workshop: s.rush ? s.rush.log : [],
+      ...(s.pressure?{pressure:{choices:s.pressure.choices,events:s.pressure.events}}:{}),
       nova: s.novaLog,
       levelTimes: s.levelTimes,
       timeline: s.timeline,
@@ -1140,12 +1223,16 @@
           quench: engine.state.quenchLog.length,
           nova: engine.state.novaIndex,
           ward: engine.state.rush?.ward,
+          warning:engine.state.pressure?.line,
+          valves:engine.state.pressure?.valves,
           stamps: engine.state.stamps,
           boss: engine.state.flags.bossSpawned
         };
         engine.update(STEP, getInput());
         if (engine.state.quenchLog.length > before.quench) audio.play('quench');
         if (engine.state.novaIndex > before.nova) audio.play('nova');
+        if (!before.warning && engine.state.pressure?.line) audio.play('nova');
+        if (before.valves && !engine.state.pressure?.valves && engine.state.pressure.choices.at(-1)?.choice!=='miss') audio.play('forge');
         if (before.ward && !engine.state.rush.ward) audio.play('forge');
         if (engine.state.stamps > before.stamps) audio.play('forge');
         if (engine.state.stats.damageTaken > before.taken) audio.play('hurt');
@@ -1178,9 +1265,9 @@
   if (qs.get('autostart') === '1' || qs.get('demo') === '1') {
     const qSpeed = Number(qs.get('speed') || 1);
     const route=qs.get('rush');
-    startRun({ rush:routes.includes(route)?route:null, auto: qs.get('auto') === '1' || qs.get('demo') === '1', seed: qSeed === null ? undefined : qSeed, speed: qSpeed });
+    startRun({ rush:routes.includes(route)?route:null,pressure:qs.get('pressure')==='1', auto: qs.get('auto') === '1' || qs.get('demo') === '1', seed: qSeed === null ? undefined : qSeed, speed: qSpeed });
   } else if (qs.get('mode')==='rush') {
-    openRush();
+    openRush(qs.get('pressure')==='1');
   } else if (qs.get('mode')==='trial') {
     openTrial();
   }

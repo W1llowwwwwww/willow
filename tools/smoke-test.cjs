@@ -68,6 +68,7 @@ assert.strictEqual(play(53757,'balanced').seed,53757);
 require('./core-test.cjs');
 require('./forge-test.cjs');
 require('./rush-test.cjs');
+require('./pressure-test.cjs');
 console.log('SMOKE OK');
 console.log('  config.json == js/config.js');
 console.log('  xpNeed(1/2/10) = 8 / 13 / 65');

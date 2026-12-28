@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Furnace · 走位躲弹，淬火吸晶，搭配三把武器，迎战熔炉之主。">
   <title>Furnace · 类幸存者小游戏 Demo</title>
-  <link rel="stylesheet" href="css/style.css?v=0.6.1">
+  <link rel="stylesheet" href="css/style.css?v=0.7.0">
 </head>
 <body>
   <div id="app">
@@ -24,6 +24,7 @@
           </div>
         </div>
         <div class="hud-center">
+          <div id="wave-rail" class="hidden" aria-hidden="true"></div>
           <div id="hud-time" class="timer">00:00</div>
           <div id="hud-phase" class="phase">开局</div>
           <div id="forge-status" class="hidden">
@@ -36,6 +37,7 @@
             <div class="bossline"><span id="boss-name">熔炉之主</span><span id="boss-pct">100%</span></div>
             <div class="bosstrack"><div id="boss-fill"></div><div id="nova-ticks"></div></div>
           </div>
+          <div id="heat-status" class="hidden"></div>
         </div>
         <div class="hud-right">
           <div class="stat"><small>击杀</small><b id="hud-kills">0</b></div>
@@ -107,7 +109,7 @@
           </button>
           <button type="button" id="btn-rush" class="btn ghost big" title="四波战斗 · 武器进化与波间工坊">
             <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13h25l-5 6h-4l-2 4 4 4H7l4-4-2-5H6ZM4 4l5 5M16 2v6M28 4l-5 5"/></svg>
-            <span>百炼突围<small id="rush-minutes"></small></span>
+            <span>百炼突围<small id="rush-minutes"></small></span><i class="new-heat">高压</i>
           </button>
           <button type="button" id="btn-trial" class="btn ghost big">
             <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 4l7 7 6-6 6 6 7-7-3 16-10 8L6 20ZM10 16l3 2m9-2-3 2"/></svg>
@@ -126,7 +128,7 @@
           <span><kbd>空格</kbd> 或右键淬火</span>
           <span><kbd>Esc</kbd> 暂停</span>
         </div>
-        <div class="version">v0.6.1　 /　FURNACE</div>
+        <div class="version">v0.7.0　 /　FURNACE</div>
       </div>
     </section>
 
@@ -142,9 +144,20 @@
 
     <section id="screen-rush" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rush-title">
       <div class="rush-wrap">
-        <div class="eyebrow">THE GAUNTLET</div>
-        <h2 id="rush-title">百炼突围</h2>
+        <div class="rush-heading">
+          <div><div class="eyebrow">THE GAUNTLET</div><h2 id="rush-title">百炼突围</h2></div>
+          <div id="pressure-switch" role="group" aria-label="选择突围难度">
+            <button type="button" data-heat="0" aria-pressed="true">标准</button>
+            <button type="button" data-heat="1" aria-pressed="false">
+              <svg viewBox="0 0 20 22" aria-hidden="true"><path d="M9 1c4 4 6 7 5 10l3-3c5 9-4 14-7 13S-1 16 4 7l2 5C9 9 10 6 9 1Z" fill="currentColor"/></svg>高压
+            </button>
+          </div>
+        </div>
         <p id="rush-intro"></p>
+        <div id="heat-brief" class="hidden">
+          <span>躲开橙色火线</span><b>前三波选阀</b>
+          <span class="cool">泄压 · 本波停火</span><span class="hot" id="heat-bonus"></span>
+        </div>
         <div id="rush-routes"></div>
         <div class="rush-foot"><button type="button" id="rush-back" class="btn ghost">返回标题 <small>Esc</small></button>
           <span id="rush-help"></span></div>
@@ -238,10 +251,10 @@
     <div id="rotate-hint">请横屏游玩（或使用桌面端浏览器）</div>
   </div>
 
-  <script src="js/config.js?v=0.6.1"></script>
-  <script src="js/engine.js?v=0.6.1"></script>
-  <script src="js/bot.js?v=0.6.1"></script>
-  <script src="js/renderer.js?v=0.6.1"></script>
-  <script src="js/main.js?v=0.6.1"></script>
+  <script src="js/config.js?v=0.7.0"></script>
+  <script src="js/engine.js?v=0.7.0"></script>
+  <script src="js/bot.js?v=0.7.0"></script>
+  <script src="js/renderer.js?v=0.7.0"></script>
+  <script src="js/main.js?v=0.7.0"></script>
 </body>
 </html>

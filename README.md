@@ -2,11 +2,13 @@
 
 [**在线试玩**](https://w1llowwwwwww.github.io/willow/)　·　[百炼突围](https://w1llowwwwwww.github.io/willow/?mode=rush)　·　[60 秒首领挑战](https://w1llowwwwwww.github.io/willow/?mode=trial)　·　[观看 4× 双星演示](https://w1llowwwwwww.github.io/willow/?demo=1&rush=orbit&seed=30000&speed=4)
 
-**v0.6.1 · B2.4 · 2026-12-28**　个人制作的类幸存者网页游戏。走位收集晶石，搭配三把武器，赶在熔炉之主出现前完成进化。支持键盘、单手鼠标和横屏触控。
+**v0.7.0 · B2.5 · 2026-12-28**　个人制作的类幸存者网页游戏。走位收集晶石，搭配三把武器，赶在熔炉之主出现前完成进化。支持键盘、单手鼠标和横屏触控。
+
+**新增高压突围**　每隔 8 秒，熔炉会朝你脚下喷出一道火线。你可以跑去关阀，也可以冒险多带 2 铁料进工坊。[进入高压选路](https://w1llowwwwwww.github.io/willow/?mode=rush&pressure=1) · [观看 4× 高压演示](https://w1llowwwwwww.github.io/willow/?demo=1&rush=orbit&pressure=1&seed=30000&speed=4)
 
 第一次体验推荐 **百炼突围 → 熔潮**。想看进化和工坊的设计过程，可阅读[开发日志](开发日志.md)。本地双击 [index.html](index.html) 即可运行，也可只保留 [dist/index.html](dist/index.html) 离线游玩。
 
-![首页的炉芯、模式与战斗时长](screenshots/v61-wide.png)
+![首页的炉芯、模式与战斗时长](screenshots/v7-wide.png)
 
 ## 操作速查
 
@@ -22,13 +24,26 @@
 
 从标题页选择炉芯，点击 **百炼突围**。第一次推荐“聚能＋熔潮”。用 WASD、方向键或横屏左摇杆移动，武器自动攻击，空格或右下角按钮释放淬火。前三波各坚持 40 秒，第四波限时 60 秒击败熔炉之主。选卡和工坊暂停计时，实际游玩可能超过三分钟。
 
-![百炼突围的三条路线](screenshots/v6-desktop-rush.png)
+![百炼突围的三条路线](screenshots/v7-d-route.png)
+
+### 高压突围
+
+打开百炼突围，右上角选 **高压**，再点一条路线。默认的标准难度沿用原规则。计时器上方四段进度分别对应四波战斗。
+
+- **躲火线**　每波第 4 秒开始预警，橙色区域锁定当时的位置。竖条往左右跑，横条往上下跑。1.6 秒后只判定一次，单次基础伤害 27。来不及跑时也可用淬火覆盖爆发瞬间。防震炉盾只挡首领震荡。
+- **选阀门**　前三波各在第 8 秒出现一对阀门，持续 10 秒。走进蓝阀可停止本波剩余火线，包括尚未爆发的预警。走进金阀可在本波结算额外获得 2 铁料，火线照常爆发。两者互斥，错过没有额外扣罚。
+- **看预算**　路线武器升一次和配方被动合计 7 铁料。如果本波预计只能拿到 5，取铁就能在工坊同时购买。生命紧张时，可以走向蓝阀，把淬火留给弹幕。
+- **终波**　不再刷新阀门。首领的红色震荡环和橙色火线会同时出现，注意两次倒计时。
+
+![高压突围的蓝阀和金阀](screenshots/v7-d-valves.png)
+
+![手机横屏上的火线提示](screenshots/v7-m-line.png)
 
 起手携带 2 级灰烬飞刃和一把 1 级路线武器，第三个武器槽留给局内选卡。升级界面用 ◆ 标记配方材料。路线武器达到 3 级，并持有指定的 1 级被动，即可自动进化。升级和工坊购买都算，先后顺序不限。每局只有开局选中的武器能进化。
 
 卡片上的亮格代表这次可获得的等级。如果一张卡能补齐最后一项条件，会出现“立即进化”。下图中星轨回旋已达 3 级，选取引火即可进化为双星。
 
-![双星配方与立即进化提示](screenshots/v61-recipe.png)
+![双星配方与立即进化提示](screenshots/v7-recipe.png)
 
 | 进化 | 配方 | 效果 |
 | --- | --- | --- |
@@ -40,7 +55,7 @@
 
 前三波每波结束获得 4 铁料。每波每击杀 33 只敌人额外获得 1 铁料，最多追加 6 点。击杀第三波的焦土骑士再得 3 点。每波结束清空敌人和弹幕，未拾取的经验晶石保留原位。突围不刷普通局的锻台。
 
-![工坊的预算和进化预览](screenshots/v6-desktop-shop.png)
+![工坊的预算和进化预览](screenshots/v7-desktop-shop.png)
 
 按 1–6 或点商品进行预选，最后一间工坊还可按 7 选购炉盾。空篮时点“推荐搭配”可预选一套付得起的方案，优先补齐进化配方，残血时优先修补。可以逐项撤回或清空。检查剩余铁料、生命和配方进度后，按 Enter 或点“出战”才扣费。也可以空手出战。铁料能留到下一波，重开时清零。
 
@@ -52,7 +67,7 @@
 | 过载 | 5 | 本局武器伤害加成增加 25 个百分点，生命上限降低 20，限购一次 |
 | 防震炉盾 | 4 | 仅在首领战前出售。自动抵消一次原本会命中的炉心震荡，无法抵挡接触与弹幕 |
 
-![终波前的防震炉盾](screenshots/v6-desktop-ward.png)
+![终波前的防震炉盾](screenshots/v7-desktop-ward.png)
 
 **要把最后 4 铁料用在哪里？** 可以再升一级武器，缩短首领战，也可以带盾进场。成功走出红圈、淬火挡下震荡或处于受击无敌期间都会保留炉盾。首领血条显示剩余炉盾，结算时能查看它是否触发。
 
@@ -75,11 +90,11 @@
 
 普通局的 **00:45、02:45、06:15** 各出现一座锻台。沿计时器旁的箭头靠近，在 22 秒内累计入圈 2.5 秒即可拿到一枚炉印。进度条变绿时表示正在锻造。超时只会错过本次奖励，炉印可以留到后面升级时再用，重开时清零。
 
-![锻台位置、方向和倒计时](screenshots/v6-desktop-late.png)
+![锻台位置、方向和倒计时](screenshots/v7-desktop-late.png)
 
 升级时按 **R** 或点“重铸一次”花一枚炉印。再次按 R 或点按钮可以在两批卡之间来回比较，确认选择才继续战斗。每次升级最多花一枚，选回原卡也会消耗。候选池只剩四至五项时，新卡会保留部分原卡。只有三项或更少时不收费也不开放重铸。
 
-![升级卡与重铸按钮](screenshots/v61-desktop-reforge.png)
+![升级卡与重铸按钮](screenshots/v7-desktop-reforge.png)
 
 **磁轨**　普通局同时持有星轨回旋、连锁雷火，并在本局重铸过一次，即可激活。顺序不限。角色身边出现三段蓝色护弧，星轨图标变为“磁”。护甲减伤后，再减免 40% 敌人接触伤害，最低承伤仍为 1 点。弹幕和首领震荡不受影响。重复重铸不会叠加。
 
@@ -89,17 +104,17 @@
 
 挑战局没有锻台、重铸或磁轨。想练习躲震荡，可以直接用“反击＋星轨引雷”开始。
 
-![横屏首领挑战](screenshots/v6-trial-small.png)
+![横屏首领挑战](screenshots/v7-trial-small.png)
 
 首领跌至 75%、50%、25% 生命时各发动一次炉心震荡。红色环带在地面锁定 1.6 秒，进入内圈或退到外侧都能避开震荡。身处危险区时，薄荷绿色双箭头指向最近的边界。路线上的敌人和弹幕仍然危险。也可以在倒计时结束前释放淬火，确保免伤覆盖爆发瞬间。
 
-![炉心震荡](screenshots/v6-Boss.png)
+![炉心震荡](screenshots/v7-Boss.png)
 
-手动战斗时切到后台自动暂停。音量、所选炉芯、完整手动普通局最高分和挑战纪录均保存在当前浏览器。突围按数值版本分别记时，首领挑战沿用 B2.2 和 B2.3 的同组合最佳成绩。AI、接管、调试跳时不计纪录。禁用本地存储时仍可开局，无法持久保存。没有跨设备同步或中途存档。结算页可导出本地 JSON 和逐秒 CSV。
+手动战斗时切到后台自动暂停。音量、所选炉芯、完整手动普通局最高分和挑战纪录均保存在当前浏览器。高压和标准突围分开记时，标准沿用 B2.4 纪录，首领挑战沿用 B2.2 至 B2.4 的同组合最佳成绩。AI、接管、调试跳时不计纪录。禁用本地存储时仍可开局，无法持久保存。没有跨设备同步或中途存档。结算页可导出本地 JSON 和逐秒 CSV。
 
 结算时可对照各武器的有效伤害占比和主要承伤来源，决定下局的升级方向。反击炉芯造成的伤害单独统计。
 
-![双星突围结算与伤害分布](screenshots/v61-end-widescreen.png)
+![双星突围结算与伤害分布](screenshots/v7-end-widescreen.png)
 
 ## 工程与复测
 
@@ -121,6 +136,7 @@ node tools/smoke-test.cjs
 node tools/pack.cjs
 node balance/simulate.cjs --runs=80 --policies=balanced,dps,random --seed=30000 --out=balance/results/final
 node balance/simulate.cjs --runs=80 --policies=balanced,dps,random --paired --rush=halo --seed=30000 --out=balance/results/check-halo
+node balance/simulate.cjs --runs=80 --policies=balanced,dps,random --paired --rush=halo --pressure --seed=30000 --out=balance/results/check-pressure-halo
 node balance/simulate.cjs --runs=80 --policies=balanced --seed=30000 --forge=skip --out=balance/results/check-skip
 node balance/simulate.cjs --runs=80 --policies=balanced --seed=30000 --forge=route --out=balance/results/check-route
 node balance/simulate.cjs --runs=80 --policies=balanced,dps --paired --seed=30000 --out=balance/results/check-paired
@@ -133,4 +149,4 @@ node balance/simulate.cjs --runs=80 --policies=balanced --seed=30000 --core=dash
 
 普通局默认 --forge=auto，均衡与输出优先 Bot 会择机进圈，首批没有武器时才重铸，再比较两批的最高评分。随机选卡 Bot 会争夺锻台但不重铸。--forge=route 只改变行走路线，--forge=skip 不主动靠近也不消费炉印。JSON 保存每座锻台的完成情况、两页候选和最终选择，逐秒 CSV 含剩余炉印。
 
-突围的模拟 CSV 还记录炉盾购买与实际消耗。聚能炉芯、均衡 Bot 的两批同种子对照共 480 局，B2.4 通过 438 局，B2.3 通过 416 局。普通生存的 240 局逐行复现 B2.3。路线间极差与普通局终局武器组合极差分开统计。数据来自 v0.6.0 的模拟，尚无真人通关率。v0.6.1 沿用相同战斗规则。详见[开发日志](开发日志.md)和[普通局模拟结果](balance/results/final/summary.json)。
+高压模拟用 --pressure，选阀策略 --valve 可选 auto、vent 或 ore。模拟 CSV 记录火线次数、命中、泄压和取铁次数。浏览器 JSON 还保留每次选择与判定的逻辑帧，便于复盘。聚能均衡 Bot 主批在标准突围通过 217/240 局，高压通过 203/240 局，高压另一组种子通过 212/240 局。这些数字只代表模拟结果。详见[开发日志](开发日志.md)和[普通局模拟结果](balance/results/final/summary.json)。

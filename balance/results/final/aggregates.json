@@ -1,10 +1,10 @@
 {
   "meta": {
     "game": "Furnace",
-    "balanceTag": "B2.4",
-    "version": "0.6.0",
-    "generatedAt": "2026-12-27T18:52:33.578Z",
-    "configHash": "f3e7c06f7b",
+    "balanceTag": "B2.5",
+    "version": "0.7.0",
+    "generatedAt": "2026-12-28T09:24:31.643Z",
+    "configHash": "8d1a08cced",
     "runsPerPolicy": 80,
     "seedBase": 30000,
     "policies": [
@@ -20,7 +20,7 @@
     "trial": null,
     "rush": null,
     "forge": "auto",
-    "elapsedSec": 198.8,
+    "elapsedSec": 208.2,
     "variant": "standard"
   },
   "curves": {

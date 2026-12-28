@@ -23,6 +23,7 @@
       this.cfg = cfg;
       this.W = 0; this.H = 0; this.dpr = 1;
       this.clock = 0;
+      this.eruption = null;
       this.nums = [];
       this.particles = [];
       this.rings = [];
@@ -126,6 +127,11 @@
           }
           this.rings.push({x:ev.x,y:ev.y,r0:22,r1:ev.r,life:0.42,maxLife:0.42,color:'#85fff0',width:5});
           this.rings.push({x:ev.x,y:ev.y,r0:ev.r,r1:30,life:0.48,maxLife:0.48,color:'#b6eaff',width:2});
+        } else if (ev.kind === 'valve') {
+          const color=ev.choice==='vent'?'#72f7eb':'#ffcc6c';
+          for (const r of [90,155]) this.rings.push({x:ev.x,y:ev.y,r0:12,r1:r,life:.46,maxLife:.46,color,width:6});
+        } else if (ev.kind==='eruption') {
+          this.eruption={axis:ev.axis,at:ev.at,start:this.clock};
         } else if (ev.kind === 'impact') {
           for (const r of [this.cfg.nova.inner, this.cfg.nova.outer]) {
             this.rings.push({x:ev.x,y:ev.y,r0:r,r1:r+28,life:0.35,maxLife:0.35,color:'#ff7c50',width:7});
@@ -218,6 +224,7 @@
       if (state.forge) this._drawForge(ctx, state);
       this._drawPickups(ctx, state, xmin, xmax, ymin, ymax);
       this._drawHaloBase(ctx, state);
+      if (state.pressure) this._drawPressure(ctx,state,zoom,vw,vh);
       if (state.nova) this._drawNova(ctx, state);
       this._drawShots(ctx, state, xmin, xmax, ymin, ymax);
       this._drawEnemies(ctx, state, xmin, xmax, ymin, ymax);
@@ -235,6 +242,92 @@
       // 屏幕空间：余烬
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       this._drawEmbers(ctx, W, H);
+    }
+
+    // 警戒区固定在世界坐标。进度和阀门寿命只读引擎帧数，爆发余光用渲染时钟。
+    _drawPressure(ctx,state,zoom,vw,vh) {
+      const h=state.pressure, c=this.cfg.rush.pressure, p=state.player;
+      const flash=this.eruption;
+      if (flash && this.clock-flash.start>.32) this.eruption=null;
+      const line=h.line || this.eruption;
+      if (line) {
+        const vertical=line.axis==='x', r=c.halfWidth, span=(vertical?vh:vw)/2+40;
+        const pulse=h.line?(state.tick-line.start)/(line.detonate-line.start):1;
+        ctx.save();
+        ctx.translate(vertical?line.at:p.x,vertical?p.y:line.at);
+        if (!vertical) ctx.rotate(Math.PI/2);
+        if (!h.line) {
+          ctx.globalAlpha=Math.max(0,1-(this.clock-flash.start)/.32);
+          ctx.fillStyle='#ff8446a6';ctx.fillRect(-r,-span,2*r,span*2);
+          ctx.fillStyle='#ffe9a6';ctx.fillRect(-6,-span,12,span*2);
+        } else {
+          const fire=ctx.createLinearGradient(-r,0,r,0);
+          fire.addColorStop(0,'#ff854549');fire.addColorStop(.5,'#ff352632');fire.addColorStop(1,'#ff854549');
+          ctx.fillStyle=fire;ctx.fillRect(-r,-span,2*r,2*span);
+          ctx.save();ctx.beginPath();ctx.rect(-r,-span,2*r,2*span);ctx.clip();
+          ctx.lineWidth=9;ctx.strokeStyle='#ff9c541a';ctx.beginPath();
+          for(let y=-span-2*r;y<span;y+=44){ctx.moveTo(-r,y);ctx.lineTo(r,y+2*r)}
+          ctx.stroke();ctx.restore();
+          ctx.fillStyle='#ff653833';ctx.fillRect(-r*pulse,-span,r*2*pulse,2*span);
+        }
+        for (const sign of [-1,1]) {
+          ctx.fillStyle=h.line?'#ff995a':'#fff0b4';
+          ctx.fillRect(sign*r-2,-span,4,2*span);
+          if(h.line){
+            ctx.fillStyle='#ffdd99';ctx.beginPath();
+            for(let y=-span+(this.clock*55)%78;y<span;y+=78) {
+              ctx.moveTo(sign*(r-11),y);ctx.lineTo(sign*(r-25),y-9);ctx.lineTo(sign*(r-25),y+9);
+            }
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+      if (!h.valves) return;
+      const remaining=(h.valves.until-state.tick)*this.cfg.rules.fixedStep/c.window;
+      for (const id of ['vent','ore']) {
+        const v=h.valves[id], dx=v.x-p.x,dy=v.y-p.y,vent=id==='vent';
+        const col=vent?'#74f7ee':'#ffd078';
+        const edge=Math.min(1,(vw/2-48/zoom)/Math.max(1,Math.abs(dx)),(vh/2-67/zoom)/Math.max(1,Math.abs(dy)));
+        const off=edge<1 && (Math.abs(dx)>vw/2-c.radius || Math.abs(dy)>vh/2-c.radius);
+        ctx.save();
+        ctx.translate(p.x+dx*(off?edge:1),p.y+dy*(off?edge:1));
+        if (off) {
+          ctx.rotate(Math.atan2(dy,dx));ctx.scale(1/zoom,1/zoom);
+          ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(2,8);ctx.lineTo(6,0);ctx.lineTo(2,-8);ctx.closePath();
+          ctx.strokeStyle='#081023';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle=col;ctx.fill();
+          ctx.rotate(-Math.atan2(dy,dx));
+        } else {
+          const r=c.radius;
+          const glow=ctx.createRadialGradient(0,0,r*.48,0,0,r*1.8);
+          glow.addColorStop(0,col+'55');glow.addColorStop(1,col+'00');
+          ctx.fillStyle=glow;ctx.fillRect(-r*2,-r*2,4*r,4*r);
+          ctx.fillStyle=vent?'#0f3540ee':'#40281aee';ctx.strokeStyle=col;ctx.lineWidth=2;
+          ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.stroke();
+          ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,r-8,-TAU/4,TAU*(remaining-.25));ctx.stroke();
+          ctx.save();ctx.rotate(this.clock*.64);
+          ctx.setLineDash([8,11]);ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r+6,0,TAU);ctx.stroke();ctx.restore();
+          ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=4;ctx.fillStyle=col;
+          if (vent) {
+            ctx.beginPath();ctx.moveTo(0,-27);ctx.bezierCurveTo(-6,-14,-21,0,-18,10);
+            ctx.bezierCurveTo(-12,31,16,27,18,9);ctx.quadraticCurveTo(19,0,0,-27);ctx.fill();
+            ctx.beginPath();ctx.moveTo(-9,5);ctx.quadraticCurveTo(-9,13,-2,14);ctx.strokeStyle='#0f3540';ctx.stroke();
+          } else {
+            ctx.beginPath();ctx.moveTo(-24,5);ctx.lineTo(-10,-17);ctx.lineTo(12,-20);ctx.lineTo(25,0);
+            ctx.lineTo(11,20);ctx.lineTo(-15,17);ctx.closePath();ctx.fill();
+            ctx.strokeStyle='#71401c';ctx.beginPath();ctx.moveTo(-24,5);ctx.lineTo(1,3);
+            ctx.lineTo(12,-20);ctx.moveTo(1,3);ctx.lineTo(11,20);ctx.stroke();
+          }
+          ctx.translate(0,r+8+11/zoom);ctx.scale(1/zoom,1/zoom);
+        }
+        const label=vent?'泄压 · 停火':'取铁 +'+c.bonus;
+        ctx.font='bold '+(this.H<500?11:13)+'px "Microsoft YaHei",sans-serif';
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        const w=ctx.measureText(label).width+16;
+        ctx.fillStyle='#09101af2';ctx.fillRect(-w/2,off?13:-10,w,21);
+        ctx.fillStyle=col;ctx.fillText(label,0,off?24:1);
+        ctx.restore();
+      }
     }
 
     // 锻台与角色处于相同世界坐标。光环外围的进度弧只读取引擎帧数。
@@ -843,14 +936,15 @@
 
       // 标题场景：炉心与它的星轨、环绕的余烬敌人
       ctx.save();
+      const coreColor=this.cfg.cores[this.idleCore || this.cfg.defaultCore].color;
       const fire = ctx.createRadialGradient(0,0,0,0,0,285);
       fire.addColorStop(0,'#ffbb6099');
-      fire.addColorStop(.32,'#ff652d3a');
+      fire.addColorStop(.42,coreColor+'35');
       fire.addColorStop(1,'#ff652d00');
       ctx.fillStyle = fire;
       ctx.fillRect(-285,-285,570,570);
       for(const r of [76,84,150,216,224,262]){
-        ctx.strokeStyle = r===216?'#ffcc8877':'#ffbb6638';
+        ctx.strokeStyle = r===216?coreColor+'88':'#ffbb6638';
         ctx.lineWidth=1;
         ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();
       }
@@ -863,6 +957,16 @@
           ctx.beginPath();ctx.moveTo(0,246);ctx.lineTo(4,262);
           ctx.lineTo(0,278);ctx.lineTo(-4,262);ctx.fill();
         }
+      }
+      ctx.restore();
+      // 预览当前炉芯的轮廓与色调，装饰动画只读取渲染时钟。
+      ctx.save();
+      ctx.rotate(-t*.22);
+      ctx.strokeStyle=coreColor;ctx.lineWidth=2;
+      for (let k=0;k<3;k++) {
+        ctx.rotate(TAU/3);ctx.beginPath();ctx.arc(0,0,102,-.7,.7);ctx.stroke();
+        ctx.save();ctx.translate(102,0);ctx.rotate(Math.PI/4);
+        ctx.fillStyle='#181525';ctx.fillRect(-6,-6,12,12);ctx.strokeRect(-6,-6,12,12);ctx.restore();
       }
       ctx.restore();
       const player = { x: 0, y: 0, r: 14, iframe: 0, hurt: 0 };

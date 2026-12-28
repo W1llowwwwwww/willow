@@ -1,0 +1,1560 @@
+{
+  "meta": {
+    "game": "Furnace",
+    "balanceTag": "B2.5",
+    "version": "0.7.0",
+    "generatedAt": "2026-12-28T09:25:18.738Z",
+    "configHash": "8d1a08cced",
+    "runsPerPolicy": 80,
+    "seedBase": 30000,
+    "policies": [
+      "balanced",
+      "dps",
+      "random"
+    ],
+    "dt": 0.016666666666666666,
+    "paired": true,
+    "seedStep": 7919,
+    "policyOffset": 0,
+    "core": "gather",
+    "trial": null,
+    "rush": "halo",
+    "forge": "auto",
+    "elapsedSec": 34.4,
+    "variant": "standard"
+  },
+  "policies": {
+    "balanced": {
+      "policy": "balanced",
+      "runs": 80,
+      "winRate": 0.9625,
+      "defeatRate": 0.0375,
+      "timeoutRate": 0,
+      "meanTime": 138.1,
+      "medianTime": 137.7,
+      "p10Time": 135.5,
+      "p90Time": 140.5,
+      "meanWinTime": 138.2,
+      "meanBossFight": 18.2,
+      "avgLevel": 18.25,
+      "avgKills": 441,
+      "avgDps": 221,
+      "avgLevelGap": 8.48,
+      "deathBySource": {
+        "boss-bullet": 1,
+        "boss-nova": 2
+      },
+      "endHistogram": {
+        "3": {
+          "victory": 77,
+          "defeat": 3,
+          "timeout": 0
+        }
+      },
+      "forge": {
+        "completions": 0,
+        "rerolls": 0,
+        "reservePicks": 0,
+        "magneticRuns": 0
+      },
+      "magnet": {
+        "offered": 424,
+        "chosen": 1,
+        "choiceRate": 0.0024
+      },
+      "quench": {
+        "uses": 82,
+        "shots": 75,
+        "gems": 681
+      },
+      "nova": {
+        "total": 240,
+        "hits": 77,
+        "parries": 82,
+        "evades": 4,
+        "iframe": 21
+      },
+      "ward": {
+        "bought": 62,
+        "blocks": 56
+      },
+      "fullBuildSpreadPP": 0.07,
+      "weaponStats": {
+        "dart": {
+          "name": "灰烬飞刃",
+          "pickRate": 1,
+          "avgLevelWhenHeld": 4.99,
+          "avgLevelAll": 4.99,
+          "damageShare": 0.58,
+          "avgDamagePerRun": 17668,
+          "winRateWhenHeld": 0.9625
+        },
+        "halo": {
+          "name": "灼烧光环",
+          "pickRate": 1,
+          "avgLevelWhenHeld": 4.65,
+          "avgLevelAll": 4.65,
+          "damageShare": 0.3376,
+          "avgDamagePerRun": 10285,
+          "winRateWhenHeld": 0.9625
+        },
+        "orbit": {
+          "name": "星轨回旋",
+          "pickRate": 0.6625,
+          "avgLevelWhenHeld": 2.49,
+          "avgLevelAll": 1.65,
+          "damageShare": 0.0408,
+          "avgDamagePerRun": 1242,
+          "winRateWhenHeld": 0.9623
+        },
+        "chain": {
+          "name": "连锁雷火",
+          "pickRate": 0.3375,
+          "avgLevelWhenHeld": 1.63,
+          "avgLevelAll": 0.55,
+          "damageShare": 0.0416,
+          "avgDamagePerRun": 1266,
+          "winRateWhenHeld": 0.963
+        }
+      },
+      "passiveStats": {
+        "might": {
+          "name": "锐意",
+          "pickRate": 1,
+          "avgLevel": 3.39,
+          "winRateWhenHeld": 0.9625
+        },
+        "haste": {
+          "name": "急火",
+          "pickRate": 0.95,
+          "avgLevel": 1.89,
+          "winRateWhenHeld": 0.9605
+        },
+        "vigor": {
+          "name": "坚毅",
+          "pickRate": 1,
+          "avgLevel": 3.28,
+          "winRateWhenHeld": 0.9625
+        },
+        "armor": {
+          "name": "磐石",
+          "pickRate": 1,
+          "avgLevel": 1.75,
+          "winRateWhenHeld": 0.9625
+        },
+        "swift": {
+          "name": "步履",
+          "pickRate": 0,
+          "avgLevel": 0,
+          "winRateWhenHeld": null
+        },
+        "magnet": {
+          "name": "引火",
+          "pickRate": 0.0125,
+          "avgLevel": 0.01,
+          "winRateWhenHeld": 1
+        }
+      },
+      "topWeaponCombos": [
+        {
+          "key": "dart5|halo5|orbit2",
+          "runs": 28,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo5|chain1",
+          "runs": 15,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo4|orbit2",
+          "runs": 14,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo5|chain2",
+          "runs": 6,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo4|orbit5",
+          "runs": 5,
+          "winRate": 0.8
+        },
+        {
+          "key": "dart5|halo5|chain3",
+          "runs": 2,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo4|orbit4",
+          "runs": 2,
+          "winRate": 0.5
+        },
+        {
+          "key": "dart5|halo5|chain4",
+          "runs": 2,
+          "winRate": 0.5
+        },
+        {
+          "key": "dart5|halo3|orbit5",
+          "runs": 1,
+          "winRate": 1
+        },
+        {
+          "key": "dart4|halo3|orbit5",
+          "runs": 1,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo5|orbit4",
+          "runs": 1,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo4|orbit1",
+          "runs": 1,
+          "winRate": 1
+        }
+      ],
+      "weaponSets": [
+        {
+          "key": "dart+halo+orbit",
+          "runs": 53,
+          "winRate": 0.9623
+        },
+        {
+          "key": "dart+halo+chain",
+          "runs": 27,
+          "winRate": 0.963
+        }
+      ]
+    },
+    "dps": {
+      "policy": "dps",
+      "runs": 80,
+      "winRate": 0.7375,
+      "defeatRate": 0.2625,
+      "timeoutRate": 0,
+      "meanTime": 135.5,
+      "medianTime": 135.2,
+      "p10Time": 133.3,
+      "p90Time": 138.5,
+      "meanWinTime": 136.1,
+      "meanBossFight": 16.1,
+      "avgLevel": 18.23,
+      "avgKills": 434,
+      "avgDps": 219,
+      "avgLevelGap": 8.25,
+      "deathBySource": {
+        "boss-nova": 21
+      },
+      "endHistogram": {
+        "3": {
+          "victory": 59,
+          "defeat": 21,
+          "timeout": 0
+        }
+      },
+      "forge": {
+        "completions": 0,
+        "rerolls": 0,
+        "reservePicks": 0,
+        "magneticRuns": 0
+      },
+      "magnet": {
+        "offered": 448,
+        "chosen": 61,
+        "choiceRate": 0.1362
+      },
+      "quench": {
+        "uses": 81,
+        "shots": 49,
+        "gems": 424
+      },
+      "nova": {
+        "total": 240,
+        "hits": 97,
+        "parries": 78,
+        "evades": 10,
+        "iframe": 9
+      },
+      "ward": {
+        "bought": 46,
+        "blocks": 46
+      },
+      "fullBuildSpreadPP": 0.49,
+      "weaponStats": {
+        "dart": {
+          "name": "灰烬飞刃",
+          "pickRate": 1,
+          "avgLevelWhenHeld": 4.96,
+          "avgLevelAll": 4.96,
+          "damageShare": 0.5731,
+          "avgDamagePerRun": 16990,
+          "winRateWhenHeld": 0.7375
+        },
+        "halo": {
+          "name": "灼烧光环",
+          "pickRate": 1,
+          "avgLevelWhenHeld": 4.72,
+          "avgLevelAll": 4.72,
+          "damageShare": 0.3216,
+          "avgDamagePerRun": 9534,
+          "winRateWhenHeld": 0.7375
+        },
+        "orbit": {
+          "name": "星轨回旋",
+          "pickRate": 0.6625,
+          "avgLevelWhenHeld": 3.66,
+          "avgLevelAll": 2.42,
+          "damageShare": 0.0488,
+          "avgDamagePerRun": 1448,
+          "winRateWhenHeld": 0.7358
+        },
+        "chain": {
+          "name": "连锁雷火",
+          "pickRate": 0.3375,
+          "avgLevelWhenHeld": 2.81,
+          "avgLevelAll": 0.95,
+          "damageShare": 0.0565,
+          "avgDamagePerRun": 1674,
+          "winRateWhenHeld": 0.7407
+        }
+      },
+      "passiveStats": {
+        "might": {
+          "name": "锐意",
+          "pickRate": 0.9875,
+          "avgLevel": 3.65,
+          "winRateWhenHeld": 0.7468
+        },
+        "haste": {
+          "name": "急火",
+          "pickRate": 0.9625,
+          "avgLevel": 2.65,
+          "winRateWhenHeld": 0.7273
+        },
+        "vigor": {
+          "name": "坚毅",
+          "pickRate": 1,
+          "avgLevel": 1.08,
+          "winRateWhenHeld": 0.7375
+        },
+        "armor": {
+          "name": "磐石",
+          "pickRate": 0.975,
+          "avgLevel": 1.44,
+          "winRateWhenHeld": 0.7436
+        },
+        "swift": {
+          "name": "步履",
+          "pickRate": 0.075,
+          "avgLevel": 0.08,
+          "winRateWhenHeld": 1
+        },
+        "magnet": {
+          "name": "引火",
+          "pickRate": 0.55,
+          "avgLevel": 0.76,
+          "winRateWhenHeld": 0.7045
+        }
+      },
+      "topWeaponCombos": [
+        {
+          "key": "dart5|halo5|orbit2",
+          "runs": 12,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo4|orbit5",
+          "runs": 10,
+          "winRate": 0.3
+        },
+        {
+          "key": "dart5|halo5|orbit5",
+          "runs": 9,
+          "winRate": 0.6667
+        },
+        {
+          "key": "dart5|halo5|orbit4",
+          "runs": 7,
+          "winRate": 0.8571
+        },
+        {
+          "key": "dart5|halo5|orbit3",
+          "runs": 6,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo5|chain1",
+          "runs": 6,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo5|chain2",
+          "runs": 5,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo5|chain3",
+          "runs": 4,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo5|chain5",
+          "runs": 3,
+          "winRate": 0.3333
+        },
+        {
+          "key": "dart5|halo4|orbit2",
+          "runs": 3,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo5|chain4",
+          "runs": 3,
+          "winRate": 0.6667
+        },
+        {
+          "key": "dart5|halo4|chain5",
+          "runs": 2,
+          "winRate": 0
+        }
+      ],
+      "weaponSets": [
+        {
+          "key": "dart+halo+orbit",
+          "runs": 53,
+          "winRate": 0.7358
+        },
+        {
+          "key": "dart+halo+chain",
+          "runs": 27,
+          "winRate": 0.7407
+        }
+      ]
+    },
+    "random": {
+      "policy": "random",
+      "runs": 80,
+      "winRate": 0.7125,
+      "defeatRate": 0.2875,
+      "timeoutRate": 0,
+      "meanTime": 143.5,
+      "medianTime": 142.5,
+      "p10Time": 136.4,
+      "p90Time": 152.2,
+      "meanWinTime": 144.5,
+      "meanBossFight": 24.5,
+      "avgLevel": 18.4,
+      "avgKills": 435,
+      "avgDps": 208,
+      "avgLevelGap": 8.93,
+      "deathBySource": {
+        "melee:warden": 8,
+        "boss-bullet": 9,
+        "boss-nova": 5,
+        "melee:bat": 1
+      },
+      "endHistogram": {
+        "3": {
+          "victory": 57,
+          "defeat": 23,
+          "timeout": 0
+        }
+      },
+      "forge": {
+        "completions": 0,
+        "rerolls": 0,
+        "reservePicks": 0,
+        "magneticRuns": 0
+      },
+      "magnet": {
+        "offered": 396,
+        "chosen": 136,
+        "choiceRate": 0.3434
+      },
+      "quench": {
+        "uses": 111,
+        "shots": 451,
+        "gems": 484
+      },
+      "nova": {
+        "total": 229,
+        "hits": 80,
+        "parries": 100,
+        "evades": 26,
+        "iframe": 7
+      },
+      "ward": {
+        "bought": 17,
+        "blocks": 16
+      },
+      "fullBuildSpreadPP": 16.33,
+      "weaponStats": {
+        "dart": {
+          "name": "灰烬飞刃",
+          "pickRate": 1,
+          "avgLevelWhenHeld": 4.71,
+          "avgLevelAll": 4.71,
+          "damageShare": 0.4522,
+          "avgDamagePerRun": 13499,
+          "winRateWhenHeld": 0.7125
+        },
+        "halo": {
+          "name": "灼烧光环",
+          "pickRate": 1,
+          "avgLevelWhenHeld": 4.38,
+          "avgLevelAll": 4.38,
+          "damageShare": 0.4536,
+          "avgDamagePerRun": 13542,
+          "winRateWhenHeld": 0.7125
+        },
+        "orbit": {
+          "name": "星轨回旋",
+          "pickRate": 0.475,
+          "avgLevelWhenHeld": 2.63,
+          "avgLevelAll": 1.25,
+          "damageShare": 0.0332,
+          "avgDamagePerRun": 991,
+          "winRateWhenHeld": 0.6316
+        },
+        "chain": {
+          "name": "连锁雷火",
+          "pickRate": 0.4875,
+          "avgLevelWhenHeld": 2.38,
+          "avgLevelAll": 1.16,
+          "damageShare": 0.061,
+          "avgDamagePerRun": 1822,
+          "winRateWhenHeld": 0.7949
+        }
+      },
+      "passiveStats": {
+        "might": {
+          "name": "锐意",
+          "pickRate": 0.8875,
+          "avgLevel": 1.8,
+          "winRateWhenHeld": 0.6761
+        },
+        "haste": {
+          "name": "急火",
+          "pickRate": 0.8375,
+          "avgLevel": 1.71,
+          "winRateWhenHeld": 0.6716
+        },
+        "vigor": {
+          "name": "坚毅",
+          "pickRate": 1,
+          "avgLevel": 2.09,
+          "winRateWhenHeld": 0.7125
+        },
+        "armor": {
+          "name": "磐石",
+          "pickRate": 0.925,
+          "avgLevel": 2.45,
+          "winRateWhenHeld": 0.7432
+        },
+        "swift": {
+          "name": "步履",
+          "pickRate": 0.8875,
+          "avgLevel": 1.78,
+          "winRateWhenHeld": 0.7042
+        },
+        "magnet": {
+          "name": "引火",
+          "pickRate": 0.85,
+          "avgLevel": 1.7,
+          "winRateWhenHeld": 0.6912
+        }
+      },
+      "topWeaponCombos": [
+        {
+          "key": "dart5|halo5|chain2",
+          "runs": 7,
+          "winRate": 0.7143
+        },
+        {
+          "key": "dart5|halo5|chain1",
+          "runs": 4,
+          "winRate": 0.75
+        },
+        {
+          "key": "dart5|halo4|orbit4",
+          "runs": 4,
+          "winRate": 0.25
+        },
+        {
+          "key": "dart5|halo5|orbit3",
+          "runs": 3,
+          "winRate": 0.6667
+        },
+        {
+          "key": "dart5|halo4|chain4",
+          "runs": 3,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo5|chain3",
+          "runs": 3,
+          "winRate": 0.6667
+        },
+        {
+          "key": "dart5|halo4|orbit1",
+          "runs": 3,
+          "winRate": 0.6667
+        },
+        {
+          "key": "dart5|halo4|orbit2",
+          "runs": 3,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo5|orbit4",
+          "runs": 3,
+          "winRate": 0.3333
+        },
+        {
+          "key": "dart5|halo3|chain2",
+          "runs": 3,
+          "winRate": 0.6667
+        },
+        {
+          "key": "dart5|halo4|chain1",
+          "runs": 3,
+          "winRate": 1
+        },
+        {
+          "key": "dart5|halo4|chain2",
+          "runs": 3,
+          "winRate": 1
+        }
+      ],
+      "weaponSets": [
+        {
+          "key": "dart+halo+chain",
+          "runs": 39,
+          "winRate": 0.7949
+        },
+        {
+          "key": "dart+halo+orbit",
+          "runs": 38,
+          "winRate": 0.6316
+        },
+        {
+          "key": "dart+halo",
+          "runs": 3,
+          "winRate": 0.6667
+        }
+      ]
+    }
+  },
+  "curves": {
+    "balanced": [
+      {
+        "t": 15,
+        "samples": 2400,
+        "runsAlive": 80,
+        "level": 4.72,
+        "hpPct": 1,
+        "dps": 32.3,
+        "takenPerSec": 0.01,
+        "enemies": 13.3
+      },
+      {
+        "t": 45,
+        "samples": 2400,
+        "runsAlive": 80,
+        "level": 8.26,
+        "hpPct": 1,
+        "dps": 81.4,
+        "takenPerSec": 0.01,
+        "enemies": 19.1
+      },
+      {
+        "t": 75,
+        "samples": 2400,
+        "runsAlive": 80,
+        "level": 12.17,
+        "hpPct": 0.999,
+        "dps": 199.3,
+        "takenPerSec": 0.05,
+        "enemies": 22.5
+      },
+      {
+        "t": 105,
+        "samples": 2400,
+        "runsAlive": 80,
+        "level": 15.8,
+        "hpPct": 0.998,
+        "dps": 275.3,
+        "takenPerSec": 0.07,
+        "enemies": 27.3
+      },
+      {
+        "t": 135,
+        "samples": 1406,
+        "runsAlive": 80,
+        "level": 17.79,
+        "hpPct": 0.835,
+        "dps": 706.5,
+        "takenPerSec": 4.26,
+        "enemies": 17.4
+      },
+      {
+        "t": 165,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 195,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 225,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 255,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 285,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 315,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 345,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 375,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 405,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 435,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 465,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 495,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 525,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 555,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 585,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 615,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 645,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 675,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 705,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 735,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 765,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 795,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 825,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 855,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 885,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      }
+    ],
+    "dps": [
+      {
+        "t": 15,
+        "samples": 2400,
+        "runsAlive": 80,
+        "level": 4.72,
+        "hpPct": 1,
+        "dps": 32.2,
+        "takenPerSec": 0.01,
+        "enemies": 13.3
+      },
+      {
+        "t": 45,
+        "samples": 2400,
+        "runsAlive": 80,
+        "level": 8.29,
+        "hpPct": 1,
+        "dps": 80.6,
+        "takenPerSec": 0,
+        "enemies": 19.1
+      },
+      {
+        "t": 75,
+        "samples": 2400,
+        "runsAlive": 80,
+        "level": 12.2,
+        "hpPct": 0.999,
+        "dps": 198.4,
+        "takenPerSec": 0.06,
+        "enemies": 22.8
+      },
+      {
+        "t": 105,
+        "samples": 2400,
+        "runsAlive": 80,
+        "level": 15.93,
+        "hpPct": 0.999,
+        "dps": 280.9,
+        "takenPerSec": 0.03,
+        "enemies": 26.1
+      },
+      {
+        "t": 135,
+        "samples": 1204,
+        "runsAlive": 80,
+        "level": 17.93,
+        "hpPct": 0.766,
+        "dps": 759,
+        "takenPerSec": 4.78,
+        "enemies": 16.1
+      },
+      {
+        "t": 165,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 195,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 225,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 255,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 285,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 315,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 345,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 375,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 405,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 435,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 465,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 495,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 525,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 555,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 585,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 615,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 645,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 675,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 705,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 735,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 765,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 795,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 825,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 855,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 885,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      }
+    ],
+    "random": [
+      {
+        "t": 15,
+        "samples": 2400,
+        "runsAlive": 80,
+        "level": 4.71,
+        "hpPct": 0.999,
+        "dps": 31.2,
+        "takenPerSec": 0.04,
+        "enemies": 14.2
+      },
+      {
+        "t": 45,
+        "samples": 2400,
+        "runsAlive": 80,
+        "level": 8.25,
+        "hpPct": 1,
+        "dps": 73.6,
+        "takenPerSec": 0.01,
+        "enemies": 21.7
+      },
+      {
+        "t": 75,
+        "samples": 2400,
+        "runsAlive": 80,
+        "level": 12.08,
+        "hpPct": 0.998,
+        "dps": 167.6,
+        "takenPerSec": 0.11,
+        "enemies": 27.7
+      },
+      {
+        "t": 105,
+        "samples": 2400,
+        "runsAlive": 80,
+        "level": 15.39,
+        "hpPct": 0.986,
+        "dps": 265.5,
+        "takenPerSec": 0.28,
+        "enemies": 37.8
+      },
+      {
+        "t": 135,
+        "samples": 1799,
+        "runsAlive": 80,
+        "level": 17.55,
+        "hpPct": 0.719,
+        "dps": 581,
+        "takenPerSec": 4.25,
+        "enemies": 19.3
+      },
+      {
+        "t": 165,
+        "samples": 44,
+        "runsAlive": 11,
+        "level": 18.5,
+        "hpPct": 0.511,
+        "dps": 537,
+        "takenPerSec": 1.95,
+        "enemies": 23.2
+      },
+      {
+        "t": 195,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 225,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 255,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 285,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 315,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 345,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 375,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 405,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 435,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 465,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 495,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 525,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 555,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 585,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 615,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 645,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 675,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 705,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 735,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 765,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 795,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 825,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 855,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      },
+      {
+        "t": 885,
+        "samples": 0,
+        "runsAlive": 0,
+        "level": null,
+        "hpPct": null,
+        "dps": null,
+        "takenPerSec": null,
+        "enemies": null
+      }
+    ]
+  }
+}

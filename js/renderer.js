@@ -63,6 +63,7 @@
       for (let i = 0; i < fx.length; i++) {
         const ev = fx[i];
         if (ev.kind === 'hit') {
+          if (this.showDamage === false) continue;
           if (this.nums.length > 150) this.nums.shift();
           const col = (this.cfg.weapons.find(function (w) { return w.id === ev.weapon; }) || {}).color || '#ffe8b0';
           const jx = (((ev.x * 31 + this.nums.length * 17) % 13) - 6) * 1.5;
@@ -202,7 +203,7 @@
       const ctx = this.ctx, W = this.W, H = this.H, dpr = this.dpr;
       const zoom = Math.max(W / 1600, H / 900);
       const p = state.player;
-      const shake = this.shake;
+      const shake = this.allowShake === false ? 0 : this.shake;
       const sx = shake > 0 ? Math.sin(this.clock * 91) * shake * 7 : 0;
       const sy = shake > 0 ? Math.cos(this.clock * 73) * shake * 5 : 0;
 
@@ -833,9 +834,9 @@
       g.addColorStop(0, '#1c1726'); g.addColorStop(0.42, '#0d0f1b'); g.addColorStop(1, '#05060c');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-      const zoom = Math.min(W / 1190, H / 720);
+      const zoom = Math.min(W / 1280, H / 720);
       const camX = 0, camY = 0;
-      const focusX = W * 0.732;
+      const focusX = W * 0.745;
       const focusY = H * 0.5;
       this._worldTransform(ctx, zoom, camX, camY, focusX, focusY);
       this._drawGrid(ctx, camX - (W / zoom) / 2 - 100, camX + (W / zoom) / 2 + 100, camY - (H / zoom) / 2 - 100, camY + (H / zoom) / 2 + 100);

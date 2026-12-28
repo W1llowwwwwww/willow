@@ -17,7 +17,7 @@
       title: 'Furnace',
       titleEn: 'FURNACE',
       tagline: '躲开弹幕，择机淬火，迎战熔炉之主。',
-      version: '0.6.0',
+      version: '0.6.1',
       balanceTag: 'B2.4',
       updated: '2026-12-28'
     },

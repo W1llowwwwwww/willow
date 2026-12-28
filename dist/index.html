@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Furnace · 走位躲弹，淬火吸晶，搭配三把武器，迎战熔炉之主。">
   <title>Furnace · 类幸存者小游戏 Demo</title>
   <style>
@@ -34,7 +34,11 @@ a { color: inherit; }
 .hidden { display: none !important; }
 
 #app { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
-#game { position: absolute; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; touch-action: none; }
+#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; touch-action: none; }
+@supports (height:100dvh) {
+  #app {height:100dvh}
+  .overlay .panel {max-height:94dvh}
+}
 
 #vignette {
   position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
@@ -357,7 +361,7 @@ button { touch-action: manipulation; }
 #screen-title .eyebrow::before {content:'';width:26px;height:2px;background:currentColor;}
 #screen-title .eyebrow span {font:600 11px/1 'Segoe UI',sans-serif;letter-spacing:.28em;color:#b7a99e;}
 #screen-title .title-actions,#screen-title .title-meta-row {width:min(40vw,440px);}
-#screen-title .title-actions {display:grid;grid-template-columns:1.15fr 1fr;gap:12px;}
+#screen-title .title-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
 #screen-title .btn {min-width:0;padding-inline:5px;border-radius:7px;font-size:clamp(14px,1.4vw,18px);letter-spacing:1px;}
 #screen-title .primary {background:linear-gradient(110deg,#ffb561,#ff8040);border-color:#ffb572;box-shadow:0 5px 24px #ff752326;}
 #screen-title .primary:hover {filter:brightness(1.12);}
@@ -554,7 +558,6 @@ button { touch-action: manipulation; }
   #screen-title .eyebrow {display:none;}
   #screen-title .wordmark {margin-top:0;}
 }
-#screen-title .title-actions {grid-template-columns:1.32fr 1.1fr 1fr;gap:8px;}
 #screen-title .title-actions .btn {white-space:nowrap;letter-spacing:0;}
 #screen-title #btn-trial {border-color:#f5b07482;color:#ffce91;background:#311f19a6;}
 #screen-title #btn-trial:hover {border-color:#ffb75e;background:#40281b;}
@@ -650,7 +653,6 @@ button { touch-action: manipulation; }
 }
 
 /* 百炼突围。标题保留原来的字标、炉芯和按钮区宽度。 */
-#screen-title .title-actions {grid-template-columns:1.1fr 1.1fr 1fr .85fr;gap:7px}
 #core-hint {text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 @media(max-width:680px) {
   #screen-title .tagline {font-size:11px;letter-spacing:0}
@@ -773,7 +775,7 @@ button { touch-action: manipulation; }
 }
 @media(max-width:680px),(max-height:375px) {
   #screen-title .title-actions {gap:4px}
-  #screen-title .title-actions .btn {font-size:11px;padding-inline:0}
+  #screen-title .title-actions .btn {font-size:12px;padding-inline:0}
   #rush-routes button {padding:7px;gap:4px}
   #rush-routes b {font-size:17px}
   .launch,#rush-intro,#rush-routes strong,.route-note,.rush-foot,#shop-help,#shop-items .shop-desc {font-size:11px}
@@ -785,11 +787,174 @@ button { touch-action: manipulation; }
   .launch {padding-top:4px}
 }
 
+/* 模式入口与工具栏 */
+#screen-title {--menu:min(43vw,530px)}
+#screen-title :is(.title-actions,.title-meta-row,.forge-choice) {width:var(--menu)}
+#screen-title .wordmark {width:min(var(--menu),82vh)}
+#screen-title .tagline {font-size:clamp(13px,1.32vw,18px);letter-spacing:.06em;margin-top:14px}
+#screen-title .title-actions .btn {
+  min-height:76px;border-radius:11px;gap:10px;line-height:1.3;padding-block:12px;
+  font-size:clamp(14px,1.28vw,18px);text-align:left
+}
+#screen-title .title-actions svg {
+  width:clamp(21px,2.2vw,30px);fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round
+}
+#screen-title .title-actions small {
+  display:block;margin:5px 0 0;font:500 clamp(11px,.94vw,13px)/1.2 var(--font-ui);
+  letter-spacing:0;opacity:.86
+}
+#screen-title #btn-trial {background:linear-gradient(135deg,#242335,#161522);border-color:#53485e;color:#ebd9fa}
+#screen-title #btn-trial:hover {border-color:#ccaff5}
+#screen-title .title-meta-row {flex-wrap:nowrap;gap:10px;padding-top:12px;margin-top:16px}
+#screen-title .title-meta-row>* {white-space:nowrap}
+#screen-title .volume-control {margin-left:auto}
+#screen-title .high-score {font-size:13px;letter-spacing:0;color:#e5c89e}
+#btn-auto {
+  display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 11px;
+  background:#f9ebca09;border:1px solid #ecdabe40;color:#f7e1c2;
+  font-size:13px;border-radius:7px;cursor:pointer
+}
+#btn-auto svg {width:12px;color:#ffb968}
+#btn-auto:hover {border-color:#ffd791aa;background:#ffcf7512}
+#screen-title .howto {color:#b9b8c9;gap:13px;margin-top:18px}
+#screen-title .version {margin-top:14px}
+.title-actions button:focus-visible,#btn-auto:focus-visible,.trial-build:focus-visible,
+#rush-routes button:focus-visible,#shop-items button:focus-visible,.upcard:focus-visible {
+  outline:2px solid #fff2d5;outline-offset:3px
+}
+
+/* 方向指示仅跟随输入，不拦截指针。 */
+#move-guide {position:absolute;left:50%;top:50%;pointer-events:none;z-index:3}
+#move-guide i {
+  position:absolute;left:clamp(26px,3vw,44px);top:-8px;width:13px;height:16px;
+  background:#fff3c7;clip-path:polygon(0 0,100% 50%,0 100%,26% 50%)
+}
+.joystick {box-shadow:inset 0 0 24px #100c1999;border:1px solid #ffdfb14d;background:#0b0d1870}
+.joystick::before {
+  content:"";position:absolute;inset:9px;border:1px dashed #ffdfb12f;border-radius:50%;
+  background:linear-gradient(#ffdb9940,#ffdb9940) center/100% 1px no-repeat,
+    linear-gradient(#ffdb9940,#ffdb9940) center/1px 100% no-repeat
+}
+.joystick-knob {
+  width:46%;height:46%;border-color:#ffe29b99;
+  background:radial-gradient(circle at 50% 40%,#ffcb89a1,#915332ab)
+}
+.joystick.dragging {border-color:#ffd393bd}
+.joystick.dragging .joystick-knob {box-shadow:0 0 16px #ffac625c;border-color:#ffe6bc}
+.hud-top {padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+.bar span {text-shadow:0 1px 3px #080811,0 0 3px #030409}
+.bar .fill {filter:saturate(1.18) brightness(.83)}
+#quench,.joystick {user-select:none;-webkit-touch-callout:none}
+@media(min-width:1100px) and (min-height:541px) {
+  .hud-top {padding-inline:26px}
+}
+@media(pointer:coarse) {
+  #quench {right:max(20px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
+  .joystick {left:max(24px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom))}
+  .hud-hint {display:none}
+  #screen-title .howto::after {content:'左半屏拖动走位　·　右手轻触淬火　·　点击选卡'}
+  .upcard:hover {transform:none}
+}
+/* 卡片、暂停与战报 */
+.upcard .tag.recipe {
+  opacity:1;color:#251807;background:#ffda91;border-color:#ffe5ac;font-weight:800;letter-spacing:0
+}
+.upcard .card-sub {display:flex;align-items:center;gap:10px}
+.ranks {display:flex;gap:3px}
+.ranks i {width:11px;height:5px;border-radius:1px;background:#ffffff24;transform:skewX(-18deg)}
+.ranks .owned {background:var(--c)}
+.ranks .next {background:#fff7df;box-shadow:0 0 8px var(--c)}
+.upcard:focus-visible {border-color:var(--c);box-shadow:0 0 24px -8px var(--c)}
+#screen-pause .pause-panel {width:min(650px,94vw);text-align:left}
+#screen-pause .pause-stats {
+  display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 12px;
+  border-block:1px solid #fff2;padding-block:14px
+}
+#quench-guide {color:#d3cedc;line-height:1.7}
+.pause-options {
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:16px;
+  color:#ece7ef;font-size:13px
+}
+.pause-options label {display:flex;align-items:center;gap:6px;cursor:pointer;min-height:32px}
+.pause-options input[type=checkbox] {accent-color:#ffb968;width:16px;height:16px;margin:0}
+.pause-options .pause-volume {margin:0 auto 0 0}
+#screen-pause .panel-actions {background:none;position:static;margin-top:16px;padding:0}
+#screen-pause .panel-actions button {flex:1;white-space:nowrap}
+#control-guide {margin-top:16px;color:#b2acbd;font-size:12px;text-align:center}
+#damage-share:not(:empty) {margin:14px 0 18px}
+.share-track {display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden}
+.share-legend {display:flex;align-items:center;gap:18px;margin-top:9px;color:#beb5c9;font-size:13px}
+.share-legend span {white-space:nowrap}
+.share-legend span:before {content:'';display:inline-block;width:7px;height:7px;background:var(--c);margin-right:6px;transform:rotate(45deg)}
+.share-legend b {color:var(--c);font-family:var(--font-num)}
+#screen-end .end-actions {justify-content:flex-start;gap:7px;background:transparent;position:static}
+#screen-end #btn-export-json {margin-left:auto}
+#screen-end [id^=btn-export-] {font-size:12px;background:none;border-color:transparent;color:#c1c3d9;padding-inline:6px;letter-spacing:0}
+#screen-end [id^=btn-export-]:hover {color:#ffcf90;text-decoration:underline}
+@media (max-width:1000px),(max-height:600px) {
+  #screen-title {--menu:46vw;padding-left:max(6vw,env(safe-area-inset-left))}
+  #screen-title .title-actions .btn {min-height:56px;gap:5px;padding-block:8px}
+  #screen-title .title-meta-row,#screen-title .title-actions {gap:6px}
+  #screen-title .volume-control,#screen-title .high-score,#btn-auto {font-size:12px}
+  #screen-title .howto {gap:6px;font-size:11px}
+  #screen-title .title-meta-row {padding-top:7px;margin-top:9px}
+  #screen-title .tagline {margin-top:7px}
+  #screen-title .volume-control {gap:4px}
+  #btn-auto {padding:6px 7px}
+  #screen-title .title-actions small {margin-top:3px}
+}
+@media (max-width:810px),(max-height:450px) {
+  #screen-title .title-actions svg {display:none}
+  #screen-title .title-actions .btn {min-height:47px;font-size:13px;text-align:center;padding-block:6px}
+  #screen-title .title-actions small {font-size:10px}
+  #screen-title .title-meta-row {gap:5px}
+  #screen-title .volume-control input {width:8vw;margin:0}
+  #screen-title .high-score,#screen-title .volume-control,#btn-auto {font-size:11px}
+  #screen-title .volume-control span {min-width:26px}
+  #screen-title .version {display:none}
+  #screen-title .wordmark {width:min(43vw,72vh)}
+  #screen-title .tagline {font-size:12px}
+  #core-hint {letter-spacing:0;word-break:normal;text-wrap:wrap;min-height:3em}
+  .ranks {gap:2px}
+  .ranks i {width:6px;height:4px}
+  .upcard .card-sub {gap:6px;letter-spacing:0;font-size:11px}
+  #screen-pause .panel-actions {margin-top:7px}
+  #screen-pause .pause-stats {margin:5px 0;padding-block:5px;font-size:12px}
+  #screen-pause .pause-stats b {font-size:16px}
+  .pause-options {gap:10px;margin-top:4px;font-size:12px}
+  #quench-guide {font-size:11px;line-height:1.5}
+  #control-guide {margin-top:8px;font-size:11px}
+  #screen-pause .pause-volume input {width:min(18vw,120px)}
+  .share-legend {font-size:11px;gap:9px;margin-top:4px}
+  .share-track {height:4px}
+  #damage-share:not(:empty) {margin:6px 0}
+}
+@media (max-height:375px),(max-width:640px) {
+  #screen-title .high-score {font-size:10px}
+  #screen-title .title-inner {padding-block:5px}
+  #screen-title .title-actions {margin-top:6px}
+  #screen-title .title-actions .btn {font-size:12px}
+  #screen-title .volume-control span {display:none}
+  #screen-title .title-meta-row {margin-top:7px;padding-top:5px}
+  #screen-title .tagline {font-size:11px}
+  #screen-title .volume-control input {width:10vw}
+  .share-legend {justify-content:center;gap:8px;font-size:10px}
+  #screen-end .end-actions {padding-block:2px}
+  #screen-end [id^=btn-export-] {font-size:10px}
+  #screen-end .end-note {font-size:10px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .upcard {animation:none}
+  button,.bar .fill {transition:none}
+}
+
 </style>
 </head>
 <body>
   <div id="app">
     <canvas id="game" aria-label="Furnace 游戏画面"></canvas>
+    <div id="move-guide" class="hidden" aria-hidden="true"><i></i></div>
     <div id="vignette"></div>
 
     <!-- ============================ HUD ============================ -->
@@ -825,7 +990,7 @@ button { touch-action: manipulation; }
               <button type="button" data-speed="2">2×</button>
               <button type="button" data-speed="4">4×</button>
             </div>
-            <button type="button" id="btn-pause" class="icon-btn" title="暂停 / 继续 (Esc)">❚❚</button>
+            <button type="button" id="btn-pause" class="icon-btn" title="暂停 / 继续 (Esc)" aria-label="暂停与设置">❚❚</button>
           </div>
         </div>
       </div>
@@ -839,7 +1004,7 @@ button { touch-action: manipulation; }
       <div id="toast"><div id="toast-title" class="toast-title"></div><div id="toast-sub" class="toast-sub"></div></div>
       <div class="hud-bottom">
         <div id="hud-weapons" class="slots"></div>
-        <div class="hud-hint">WASD 移动 · 空格淬火</div>
+        <div class="hud-hint">WASD 或按住左键移动 · 空格或右键淬火</div>
         <div id="hud-passives" class="slots passives"></div>
       </div>
     </div>
@@ -860,7 +1025,7 @@ button { touch-action: manipulation; }
             <path d="M424 0H474V16H442V39H470V55H442V80H474V96H424Z"/>
           </svg>
         </h1>
-        <p class="tagline">躲开弹幕，拾取晶石，搭配三把武器。<br>生存第 <strong>8</strong> 分钟迎战首领 · 突围限时 <strong id="rush-minutes"></strong> 分钟</p>
+        <p class="tagline">拾取晶石，锻造武器，击败熔炉之主。</p>
         <svg width="0" height="0" style="position:absolute" aria-hidden="true">
           <defs>
             <g id="ico-gather" fill="currentColor">
@@ -880,22 +1045,32 @@ button { touch-action: manipulation; }
           <p id="core-hint" aria-live="polite"></p>
         </div>
         <div class="title-actions">
-          <button type="button" id="btn-start" class="btn primary big">普通生存</button>
-          <button type="button" id="btn-rush" class="btn ghost big" title="限时四波 · 武器进化与波间工坊">百炼突围</button>
-          <button type="button" id="btn-trial" class="btn ghost big">首领挑战</button>
-          <button type="button" id="btn-auto" class="btn ghost big" title="AI 自动演示 4×">AI 演示</button>
+          <button type="button" id="btn-start" class="btn primary big" title="普通生存 · Enter 开始">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 7v9l-4 8-8 6-8-6-4-8V7ZM16 8l4 8-4 6-4-6Z"/></svg>
+            <span>普通生存<small id="survival-time"></small></span>
+          </button>
+          <button type="button" id="btn-rush" class="btn ghost big" title="四波战斗 · 武器进化与波间工坊">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13h25l-5 6h-4l-2 4 4 4H7l4-4-2-5H6ZM4 4l5 5M16 2v6M28 4l-5 5"/></svg>
+            <span>百炼突围<small id="rush-minutes"></small></span>
+          </button>
+          <button type="button" id="btn-trial" class="btn ghost big">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 4l7 7 6-6 6 6 7-7-3 16-10 8L6 20ZM10 16l3 2m9-2-3 2"/></svg>
+            <span>首领挑战<small id="trial-seconds"></small></span>
+          </button>
         </div>
         <div class="title-meta-row">
+          <button type="button" id="btn-auto" title="观看 4× 演示，随时接管">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1 14 8 3 15Z"/></svg>AI 演示
+          </button>
           <div id="high-score" class="high-score">最高分：—</div>
           <label class="volume-control">音量 <input id="volume" type="range" min="0" max="100" value="70" aria-label="音效音量"><span id="volume-value">70%</span></label>
         </div>
         <div class="howto">
-          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键 移动</span>
-          <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 选择强化</span>
-          <span><kbd>空格</kbd> 淬火</span>
+          <span><kbd>WASD</kbd> 或按住左键移动</span>
+          <span><kbd>空格</kbd> 或右键淬火</span>
           <span><kbd>Esc</kbd> 暂停</span>
         </div>
-        <div class="version">v0.6.0　 /　百炼突围 · 四波战斗，波间锻造，武器进化</div>
+        <div class="version">v0.6.1　 /　FURNACE</div>
       </div>
     </section>
 
@@ -952,7 +1127,7 @@ button { touch-action: manipulation; }
           <button type="button" id="btn-reforge" aria-keyshortcuts="R"></button>
           <span id="forge-info" aria-live="polite"></span>
         </div>
-        <div class="upgrade-foot">按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 或点击卡牌选择</div>
+        <div class="upgrade-foot"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 快选　·　<kbd>←</kbd> <kbd>→</kbd> 浏览　<kbd>Enter</kbd> 确认</div>
       </div>
     </section>
 
@@ -960,15 +1135,20 @@ button { touch-action: manipulation; }
     <section id="screen-pause" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
       <div class="panel pause-panel">
         <div class="eyebrow">PAUSED</div>
-        <h2 id="pause-title">已暂停</h2>
-        <p class="muted" id="quench-guide"></p>
+        <h2 id="pause-title">战斗暂停</h2>
         <div id="pause-stats" class="pause-stats"></div>
+        <p class="muted" id="quench-guide"></p>
+        <div class="pause-options">
+          <label class="volume-control pause-volume">音量 <input id="pause-volume" type="range" min="0" max="100" value="70" aria-label="暂停菜单音效音量"><span id="pause-volume-value">70%</span></label>
+          <label><input type="checkbox" id="show-damage">输出数字</label>
+          <label><input type="checkbox" id="allow-shake">画面震动</label>
+        </div>
         <div class="panel-actions">
           <button type="button" id="btn-resume" class="btn primary">继续战斗 <small>Esc</small></button>
           <button type="button" id="btn-restart" class="btn ghost">重新开始</button>
           <button type="button" id="btn-to-title" class="btn ghost">返回标题</button>
         </div>
-        <label class="volume-control pause-volume">音量 <input id="pause-volume" type="range" min="0" max="100" value="70" aria-label="暂停菜单音效音量"><span id="pause-volume-value">70%</span></label>
+        <div id="control-guide"></div>
       </div>
     </section>
 
@@ -985,14 +1165,15 @@ button { touch-action: manipulation; }
           <p class="muted" id="end-sub"></p>
         </div>
         <div id="end-stats" class="end-grid"></div>
+        <div id="damage-share"></div>
         <div class="section-label">终局构筑</div>
         <div id="end-build" class="end-build-list"></div>
         <div class="end-actions">
           <button type="button" id="btn-again" class="btn primary">再来一局</button>
           <button type="button" id="btn-replay-seed" class="btn ghost">同种子重开</button>
           <button type="button" id="btn-end-title" class="btn ghost">返回标题</button>
-          <button type="button" id="btn-export-json" class="btn ghost">导出本局遥测 JSON</button>
-          <button type="button" id="btn-export-csv" class="btn ghost">导出逐秒 CSV</button>
+          <button type="button" id="btn-export-json" class="btn ghost" title="导出本局遥测">导出 JSON</button>
+          <button type="button" id="btn-export-csv" class="btn ghost" title="导出逐秒数据">导出 CSV</button>
         </div>
         <div class="end-note" id="end-note">每局数据都会记录种子，可用于复现与平衡分析。</div>
       </div>
@@ -1021,7 +1202,7 @@ button { touch-action: manipulation; }
       title: 'Furnace',
       titleEn: 'FURNACE',
       tagline: '躲开弹幕，择机淬火，迎战熔炉之主。',
-      version: '0.6.0',
+      version: '0.6.1',
       balanceTag: 'B2.4',
       updated: '2026-12-28'
     },
@@ -3069,6 +3250,7 @@ button { touch-action: manipulation; }
       for (let i = 0; i < fx.length; i++) {
         const ev = fx[i];
         if (ev.kind === 'hit') {
+          if (this.showDamage === false) continue;
           if (this.nums.length > 150) this.nums.shift();
           const col = (this.cfg.weapons.find(function (w) { return w.id === ev.weapon; }) || {}).color || '#ffe8b0';
           const jx = (((ev.x * 31 + this.nums.length * 17) % 13) - 6) * 1.5;
@@ -3208,7 +3390,7 @@ button { touch-action: manipulation; }
       const ctx = this.ctx, W = this.W, H = this.H, dpr = this.dpr;
       const zoom = Math.max(W / 1600, H / 900);
       const p = state.player;
-      const shake = this.shake;
+      const shake = this.allowShake === false ? 0 : this.shake;
       const sx = shake > 0 ? Math.sin(this.clock * 91) * shake * 7 : 0;
       const sy = shake > 0 ? Math.cos(this.clock * 73) * shake * 5 : 0;
 
@@ -3839,9 +4021,9 @@ button { touch-action: manipulation; }
       g.addColorStop(0, '#1c1726'); g.addColorStop(0.42, '#0d0f1b'); g.addColorStop(1, '#05060c');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-      const zoom = Math.min(W / 1190, H / 720);
+      const zoom = Math.min(W / 1280, H / 720);
       const camX = 0, camY = 0;
-      const focusX = W * 0.732;
+      const focusX = W * 0.745;
       const focusY = H * 0.5;
       this._worldTransform(ctx, zoom, camX, camY, focusX, focusY);
       this._drawGrid(ctx, camX - (W / zoom) / 2 - 100, camX + (W / zoom) / 2 + 100, camY - (H / zoom) / 2 - 100, camY + (H / zoom) / 2 + 100);
@@ -4052,7 +4234,7 @@ button { touch-action: manipulation; }
   let keyboardKeys = new Set();
   let touchInput = { x: 0, y: 0 };
   let joystickPointer = null;
-  let settings = { volume: 0.7 };
+  let settings = { volume: 0.7, showDamage: true, allowShake: !matchMedia('(prefers-reduced-motion: reduce)').matches };
 
   const MOVE_KEYS = { w: 1, a: 1, s: 1, d: 1, arrowup: 1, arrowleft: 1, arrowdown: 1, arrowright: 1 };
   const PHASES = ['开局', '蝙蝠来袭', '蝙蝠来袭', '甲虫来袭', '术士来袭', '精英来袭', '压力上升', '首领前夜', '首领战', '首领战', '后期', '后期', '后期', '后期', '后期'];
@@ -4065,10 +4247,17 @@ button { touch-action: manipulation; }
     return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
   function fmtNum(n) { return Math.round(n).toLocaleString('en-US'); }
+  function applyDisplay() {
+    renderer.showDamage = $('show-damage').checked = settings.showDamage !== false;
+    renderer.allowShake = $('allow-shake').checked = settings.allowShake !== false;
+    if (!renderer.showDamage) renderer.nums.length = 0;
+    if (!renderer.allowShake) renderer.shake = 0;
+  }
   function loadPersistent() {
     try { settings = Object.assign(settings, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')); } catch (e) { /* ignore */ }
     if (!Number.isFinite(settings.volume) || settings.volume < 0 || settings.volume > 1) settings.volume = 0.7;
     if (!Object.hasOwn(C.cores, settings.core)) settings.core = C.defaultCore;
+    applyDisplay();
     showCore(engine ? engine.state.core : settings.core);
     audio.setVolume(settings.volume);
     const pct = Math.round(settings.volume * 100);
@@ -4087,7 +4276,7 @@ button { touch-action: manipulation; }
   function updateHighScore() {
     let best = 0;
     try { best = Number(localStorage.getItem(SCORE_KEY) || 0); } catch (e) { /* ignore */ }
-    if (els.highScore) els.highScore.textContent = best > 0 ? ('最高分：' + fmtNum(best)) : '最高分：—';
+    if (els.highScore) els.highScore.textContent = '最高分 ' + (best > 0 ? fmtNum(best) : '—');
   }
   function saveHighScore(sum) {
     const score = scoreOf(sum);
@@ -4179,7 +4368,9 @@ button { touch-action: manipulation; }
   }
 
   const rush = C.rush;
-  $('rush-minutes').textContent = rush.waves.reduce((n,w)=>n+w.duration,0)/60;
+  $('survival-time').textContent = C.events.find(w=>C.enemies[w.enemy]?.boss).t/60+' 分钟见首领';
+  $('rush-minutes').textContent = rush.waves.length+' 波 · '+rush.waves.reduce((n,w)=>n+w.duration,0)/60+' 分钟';
+  $('trial-seconds').textContent = C.trial.limit+' 秒决战';
   const routes = Object.keys(rush.routes);
   let basket = new Set();
   const routeColors = {halo:'#ff9363',orbit:'#ffd878',chain:'#89e5ff'};
@@ -4280,6 +4471,7 @@ button { touch-action: manipulation; }
   }
   function openShop() {
     mode='shop';
+    els.hud.inert=true;
     clearTransients(); keyboardKeys.clear();
     els.upgrade.classList.add('hidden');
     basket.clear();
@@ -4294,8 +4486,9 @@ button { touch-action: manipulation; }
   }
   function leaveShop() {
     if (mode!=='shop' || !engine.nextWave([...basket])) return;
+    if (document.activeElement.closest('#screen-shop')) document.activeElement.blur();
     $('screen-shop').classList.add('hidden');
-    mode='playing'; accumulator=0; lastTs=performance.now(); dpsSamples=[];
+    mode='playing'; els.hud.inert=false; accumulator=0; lastTs=performance.now(); dpsSamples=[];
     clearTransients(); keyboardKeys.clear();
     audio.play(engine.state.flags.bossSpawned?'boss':'upgrade');
     updateHud();
@@ -4350,6 +4543,7 @@ button { touch-action: manipulation; }
     els.end.classList.add('hidden');
     els.vignette.style.opacity = '0';
     els.hud.classList.remove('hidden');
+    els.hud.inert=false;
     els.touchControls.classList.toggle('hidden', !window.matchMedia('(pointer: coarse)').matches);
     setAutoBadge();
     const core = C.cores[engine.state.core];
@@ -4393,6 +4587,7 @@ button { touch-action: manipulation; }
     if (!choices || choices.length === 0) { mode = 'playing'; return; }
     releaseJoystick();
     mode = 'upgrade';
+    els.hud.inert=true;
     const pending = s.player.pendingLevelUps;
     const weapons = Object.keys(s.weapons).map(id => weaponDef(id).name + ' Lv.' + s.weapons[id].level);
     $('rush-progress').classList.toggle('hidden',!s.rush);
@@ -4413,13 +4608,18 @@ button { touch-action: manipulation; }
       (s.weapons.orbit && s.weapons.chain && !s.hasReforged ? '耗 1 枚激活磁轨，可切回' : '消耗 1 枚，可切回原卡');
     els.upgradeSub.textContent = '当前等级 ' + s.player.level + ' · 第 ' + (s.choiceLog.length + 1) + ' 次强化' + (pending > 1 ? ' · 连续升级 ×' + pending : '');
     els.upgradeCards.innerHTML = choices.map(function (c, i) {
-      let detail = c.detail;
+      let detail = c.detail, recipe = '';
       if (s.rush && !s.rush.evolved) {
         const id=s.rush.id, route=rush.routes[id];
-        if ((c.id===id && c.level<=rush.evolveLevel) ||
-          (c.id===route.catalyst && c.level<=rush.catalystLevel)) detail='◆ '+route.name+'配方 · '+detail;
+        const weapon=c.id===id && c.level<=rush.evolveLevel;
+        const passive=c.id===route.catalyst && c.level<=rush.catalystLevel;
+        if (weapon || passive) {
+          const completes=(weapon ? c.level : s.weapons[id].level)>=rush.evolveLevel &&
+            (passive ? c.level : s.passives[route.catalyst])>=rush.catalystLevel;
+          recipe=completes?'立即进化':'◆ '+route.name+'配方';
+        }
       }
-      if (!s.trial && c.kind === 'weapon-new' &&
+      if (!s.trial && !s.rush && c.kind === 'weapon-new' &&
         ((c.id === 'orbit' && s.weapons.chain) || (c.id === 'chain' && s.weapons.orbit))) {
         detail = (s.hasReforged ? '激活磁轨' : '重铸后激活磁轨') + ' · 接触减伤 ' + Math.round(C.forge.magneticGuard*100) + '%';
       }
@@ -4431,13 +4631,15 @@ button { touch-action: manipulation; }
         const radius = lv => Math.round(C.player.pickupRadius * (1 + C.stats.magnetPerLevel * lv));
         detail = '拾取半径 ' + radius(c.level - 1) + ' → ' + radius(c.level) + ' px';
       }
-      return '<button type="button" class="upcard" data-idx="' + i + '" style="--c:' + c.color + ';animation-delay:' + (i * 55) + 'ms" aria-label="' + c.title + ' ' + c.subtitle + '">' +
-        '<div class="card-top"><div class="glyph">' + c.icon + '</div><span class="tag">' + c.tag + '</span></div>' +
+      const pips = c.maxLevel ? '<span class="ranks" aria-hidden="true">'+Array.from({length:c.maxLevel},(_,n)=>
+        '<i class="'+(n<c.level-1?'owned':n===c.level-1?'next':'')+'"></i>').join('')+'</span>' : '';
+      return '<button type="button" class="upcard" data-idx="' + i + '" style="--c:' + c.color + ';animation-delay:' + (i * 45) + 'ms">' +
+        '<div class="card-top"><div class="glyph">' + c.icon + '</div><span class="tag'+(recipe?' recipe':'')+'">' + (recipe || c.tag) + '</span></div>' +
         '<div class="card-name">' + c.title + '</div>' +
-        '<div class="card-sub">' + c.subtitle + '</div>' +
+        '<div class="card-sub">' + c.subtitle + pips + '</div>' +
         '<div class="card-desc">' + c.desc + '</div>' +
         '<div class="card-detail">' + detail + '</div>' +
-        '<span class="card-key">' + (i + 1) + '</span>' +
+        '<span class="card-key" aria-hidden="true">' + (i + 1) + '</span>' +
         '</button>';
     }).join('');
     els.upgrade.classList.remove('hidden');
@@ -4475,6 +4677,7 @@ button { touch-action: manipulation; }
     if (engine.state.player.pendingLevelUps > 0) { openUpgrade(); return; }
     if (engine.state.rush?.shop) { openShop(); return; }
     mode = 'playing';
+    els.hud.inert=false;
     accumulator = 0;
   }
 
@@ -4485,6 +4688,7 @@ button { touch-action: manipulation; }
       releaseJoystick();
       keyboardKeys.clear();
       mode = 'paused';
+      els.hud.inert=true;
       const s = engine.state;
       els.pauseStats.innerHTML = '<span>存活 <b>' + fmtClock(s.time) + '</b></span><span>等级 <b>' + s.player.level + '</b></span><span>击杀 <b>' + s.stats.kills + '</b></span>' +
         (s.rush ? '<span>铁料 <b>'+s.rush.ore+'</b></span>' : !s.trial ? '<span>炉印 <b>' + s.stamps + '</b></span>' : '');
@@ -4498,9 +4702,12 @@ button { touch-action: manipulation; }
         $('quench-guide').textContent=routePlan(s)+'。'+rush.routes[a.id].hint+
           (a.wave===rush.waves.length-1 ? (a.ward?'炉盾可挡一次震荡。':a.wardUsed?'炉盾已消耗。':'')+'箭头指向最近的震荡边界，请留意敌人。' : '每击杀 '+rush.killsPerOre+' 只敌人额外获得 1 铁料，波间可购买强化。');
       }
+      $('control-guide').textContent=coarse.matches?'左半屏拖动 · 右下角淬火 · 轻触选卡':
+        'WASD、方向键或按住左键移动　·　空格或右键淬火　·　1–3 选卡';
       els.pause.classList.remove('hidden');
     } else if (mode === 'paused') {
       mode = 'playing';
+      els.hud.inert=false;
       els.pause.classList.add('hidden');
       lastTs = performance.now();
     }
@@ -4517,7 +4724,11 @@ button { touch-action: manipulation; }
 
   function finishRun() {
     if (!engine) return;
+    releaseJoystick();
+    keyboardKeys.clear();
+    quenchQueued=false;
     mode = 'ended';
+    els.hud.inert=true;
     accumulator = 0;
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0; }
     fillEndScreen();
@@ -4586,10 +4797,14 @@ button { touch-action: manipulation; }
     els.endBuild.innerHTML = chips.join('');
     const sources = Object.entries(s.stats.damageBySource).sort((a,b) => b[1]-a[1]);
     const shares = C.weapons.filter(w => sum.weapons[w.id]).map(w =>
-      w.name + ' ' + Math.round(100*s.stats.byWeapon[w.id].dmg / Math.max(1, s.stats.damageDealt)) + '%');
-    if (sum.counterDamage) shares.push('反击 ' + Math.round(100*sum.counterDamage/sum.damageDealt) + '%');
-    els.endSub.textContent += ' 有效伤害占比 ' + shares.join(' · ') +
-      (sources.length ? '。主要承伤来自' + sourceLabel(sources[0][0]) + '。' : '。');
+      ({name:w.name, color:w.color, damage:s.stats.byWeapon[w.id].dmg}));
+    if (s.stats.byWeapon.riposte.dmg) shares.push({name:'反击',color:C.cores.riposte.color,damage:s.stats.byWeapon.riposte.dmg});
+    shares.sort((a,b)=>b.damage-a.damage);
+    const total=s.stats.damageDealt;
+    $('damage-share').innerHTML=total ? '<div class="share-track" aria-hidden="true">'+shares.map(w=>
+      '<i style="flex:'+w.damage+';background:'+w.color+'"></i>').join('')+'</div><div class="share-legend">伤害占比'+shares.map(w=>
+      '<span style="--c:'+w.color+'" title="有效伤害 '+fmtNum(w.damage)+'">'+w.name+' <b>'+Math.round(100*w.damage/total)+'%</b></span>').join('')+'</div>' : '';
+    if(sources.length && result!=='defeat') els.endSub.textContent += ' 主要承伤来自' + sourceLabel(sources[0][0]) + '。';
     els.endNote.textContent = (assisted ? '演示 / 跳时 · 不计纪录 · ' : '') + (s.rush ? '消耗 '+s.rush.spent+' 铁料 · '+(s.rush.evolved ? (s.rush.evolvedAt*STEP).toFixed(1)+' 秒进化' : '未进化') : s.trial ? '限时挑战' : '得分 ' + fmtNum(scoreOf(sum))) +
       ' · ' + C.cores[s.core].name + ' ' + sum.quenchUses + ' 次' +
       (s.core === 'riposte' ? '（触发 ' + sum.counters + ' 次）' : '') +
@@ -4735,7 +4950,7 @@ button { touch-action: manipulation; }
     if (keyboardKeys.has('d') || keyboardKeys.has('arrowright')) x += 1;
     if (keyboardKeys.has('w') || keyboardKeys.has('arrowup')) y -= 1;
     if (keyboardKeys.has('s') || keyboardKeys.has('arrowdown')) y += 1;
-    x += touchInput.x; y += touchInput.y;
+    if (!x && !y) { x=touchInput.x; y=touchInput.y; }
     const quench = quenchQueued;
     quenchQueued = false;
     return { x: x, y: y, quench };
@@ -4753,33 +4968,101 @@ button { touch-action: manipulation; }
   });
   qButton.addEventListener('click', e => { if (!e.detail) requestQuench(); });
 
+  // 鼠标以角色为原点，触控在左半屏落指处生成摇杆。每次只跟踪一个移动指针。
+  let steering=null;
+  const guide=$('move-guide');
   function updateJoystick(e) {
-    const r = els.joystick.getBoundingClientRect();
-    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-    const max = r.width * 0.34, d = Math.sqrt(dx * dx + dy * dy) || 1;
-    const scale = d > max ? max / d : 1;
-    const kx = dx * scale, ky = dy * scale;
-    els.joystickKnob.style.transform = 'translate(calc(-50% + ' + kx + 'px), calc(-50% + ' + ky + 'px))';
-    touchInput = { x: kx / max, y: ky / max };
+    const {x,y,max,mouse}=steering;
+    const dx=e.clientX-x,dy=e.clientY-y,d=Math.hypot(dx,dy);
+    const dead=mouse?10:5;
+    const power=Math.min(1,Math.max(0,(d-dead)/(max-dead)));
+    const ux=dx/(d||1),uy=dy/(d||1);
+    touchInput.x=ux*power;
+    touchInput.y=uy*power;
+    if (mouse) {
+      guide.classList.toggle('hidden',!power);
+      guide.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
+    } else {
+      els.joystickKnob.style.transform='translate(-50%,-50%) translate('+ux*max*power+'px,'+uy*max*power+'px)';
+    }
   }
-  els.joystick.addEventListener('pointerdown', function (e) {
-    if (mode !== 'playing' || joystickPointer !== null) return;
-    joystickPointer = e.pointerId; els.joystick.setPointerCapture(e.pointerId); updateJoystick(e); takeOver();
-  });
-  els.joystick.addEventListener('pointermove', function (e) { if (e.pointerId === joystickPointer) updateJoystick(e); });
+  function startSteering(e) {
+    if (mode!=='playing'||joystickPointer!==null||e.button!==0) return;
+    const onPad=e.currentTarget===els.joystick;
+    const mouse=!onPad && e.pointerType==='mouse';
+    if (!onPad && !mouse && e.clientX>innerWidth/2) return;
+    const owner=e.currentTarget;
+    if (!mouse) els.touchControls.classList.remove('hidden');
+    const pad=!mouse && els.joystick.getBoundingClientRect();
+    const x=mouse ? innerWidth/2 : onPad ? pad.left+pad.width/2 : e.clientX;
+    const y=mouse ? innerHeight/2 : onPad ? pad.top+pad.height/2 : e.clientY;
+    if (!mouse && !onPad) {
+      els.joystick.style.left=(x-pad.width/2)+'px';
+      els.joystick.style.top=(y-pad.height/2)+'px';
+    }
+    steering={owner,mouse,x,y,max:mouse ? 70 : pad.width*.34};
+    joystickPointer=e.pointerId;
+    owner.setPointerCapture(e.pointerId);
+    els.joystick.classList.toggle('dragging',!mouse);
+    takeOver();
+    updateJoystick(e);
+  }
   function releaseJoystick(e) {
     if (e && e.pointerId !== joystickPointer) return;
+    const id=joystickPointer,control=steering;
+    steering=null;
     joystickPointer = null; touchInput = { x: 0, y: 0 };
+    if (control?.owner.hasPointerCapture(id)) control.owner.releasePointerCapture(id);
+    guide.classList.add('hidden');
+    els.joystick.classList.remove('dragging');
+    els.joystick.style.left=els.joystick.style.top='';
+    if (!coarse.matches) els.touchControls.classList.add('hidden');
     els.joystickKnob.style.transform = 'translate(-50%, -50%)';
   }
-  els.joystick.addEventListener('lostpointercapture', releaseJoystick);
+  for (const surface of [els.canvas,els.joystick]) {
+    surface.addEventListener('pointerdown',startSteering);
+    surface.addEventListener('lostpointercapture',e=>{
+      // Edge 右键菜单会让仍按住左键的鼠标失去捕获，继续由窗口追踪。
+      if (steering?.mouse && (e.buttons&1)) return;
+      releaseJoystick(e);
+    });
+    // 按住左键再按右键时浏览器只产生 mousedown，不会再发 pointerdown。
+    surface.addEventListener('mousedown',e=>{
+      if (mode==='playing' && e.button===2) { e.preventDefault(); requestQuench(); }
+    });
+    surface.addEventListener('contextmenu',e=>{if(mode==='playing') e.preventDefault();});
+  }
+  window.addEventListener('pointermove',e=>{
+    if (e.pointerId!==joystickPointer) return;
+    if (steering.mouse && !(e.buttons&1)) releaseJoystick(e);
+    else updateJoystick(e);
+  });
+  for (const name of ['pointerup','pointercancel']) window.addEventListener(name,releaseJoystick);
+  document.documentElement.addEventListener('pointerleave',e=>{
+    if (steering?.mouse) releaseJoystick(e);
+  });
+  window.addEventListener('resize', () => releaseJoystick());
   window.addEventListener('blur', () => releaseJoystick());
-  els.joystick.addEventListener('pointerup', releaseJoystick);
-  els.joystick.addEventListener('pointercancel', releaseJoystick);
+
+  function browseCards(k) {
+    const group={upgrade:'.upcard',rush:'[data-route]',trial:'[data-build]'}[mode];
+    if (!group || !['arrowleft','arrowright'].includes(k)) return false;
+    const cards=Array.from(document.querySelectorAll(group));
+    if (!cards.length) return false;
+    const index=cards.indexOf(document.activeElement);
+    const dir=k==='arrowright'?1:-1;
+    const next=index<0 ? (dir>0?0:cards.length-1) : (index+dir+cards.length)%cards.length;
+    if (mode==='upgrade') takeOver();
+    cards[next].focus();
+    return true;
+  }
 
   document.addEventListener('keydown', function (e) {
     if (e.target.type === 'range' && e.key.startsWith('Arrow')) return;
+    if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
     const k = (e.key || '').toLowerCase();
+    if (e.repeat && (k==='enter' || k===' ')) {e.preventDefault();return;}
+    if (!e.repeat && browseCards(k)) {e.preventDefault();return;}
     if (k === ' ' && mode === 'playing') {
       e.preventDefault();
       if (!e.repeat) requestQuench();
@@ -4793,6 +5076,7 @@ button { touch-action: manipulation; }
     }
     if (mode==='shop') {
       if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (k==='enter' && e.target.matches('#shop-suggest')) return;
       const slot=/^[1-9]$/.test(k) ? engine.stock()[Number(k)-1] : null;
       if (k==='enter' || slot) {
         e.preventDefault(); takeOver();
@@ -4816,7 +5100,7 @@ button { touch-action: manipulation; }
       return;
     }
     if (mode === 'ended') { if (k === 'enter' && e.target.tagName !== 'BUTTON') replay(false); return; }
-    if (autoMode && (MOVE_KEYS[k] || (mode === 'upgrade' && ['1','2','3','r'].includes(k)))) takeOver();
+    if (autoMode && ((mode==='playing' && MOVE_KEYS[k]) || (mode === 'upgrade' && ['1','2','3','r'].includes(k)))) takeOver();
     if (mode === 'upgrade') {
       if (k === 'r') showAlternative();
       if (k === '1' || k === '2' || k === '3') chooseUpgrade(parseInt(k, 10) - 1);
@@ -4885,6 +5169,13 @@ button { touch-action: manipulation; }
   ['volume', 'pause-volume'].forEach(function (id) {
     $(id).addEventListener('input', function (e) { saveVolume(e.target.value); });
   });
+  for (const [id,key] of [['show-damage','showDamage'],['allow-shake','allowShake']]) {
+    $(id).addEventListener('change',()=>{
+      settings[key]=$(id).checked;
+      applyDisplay();
+      try { localStorage.setItem(STORAGE_KEY,JSON.stringify(settings)); } catch (_) {}
+    });
+  }
 
   /* ============================ 遥测导出 ============================ */
 
@@ -5038,7 +5329,7 @@ button { touch-action: manipulation; }
       if (s.ended) finishRun();
       else if (s.player.pendingLevelUps > 0) openUpgrade();
       else if (s.rush?.shop) openShop();
-      else { els.upgrade.classList.add('hidden'); mode = 'playing'; }
+      else { els.upgrade.classList.add('hidden'); mode = 'playing'; els.hud.inert=false; }
       return { time: s.time, level: s.player.level, hp: s.player.hp, result: s.result, mode: mode };
     }
   };

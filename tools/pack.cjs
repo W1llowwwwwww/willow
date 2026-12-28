@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname,'..');
-const read = file => fs.readFileSync(path.join(root,file),'utf8');
+const read = file => fs.readFileSync(path.join(root,file.split('?')[0]),'utf8');
 const out = path.resolve(process.argv[2] || path.join(root,'dist'));
 if (out === root) throw new Error('请指定独立发布目录');
 const page = read('index.html')

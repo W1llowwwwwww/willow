@@ -129,7 +129,7 @@
   let keyboardKeys = new Set();
   let touchInput = { x: 0, y: 0 };
   let joystickPointer = null;
-  let settings = { volume: 0.7 };
+  let settings = { volume: 0.7, showDamage: true, allowShake: !matchMedia('(prefers-reduced-motion: reduce)').matches };
 
   const MOVE_KEYS = { w: 1, a: 1, s: 1, d: 1, arrowup: 1, arrowleft: 1, arrowdown: 1, arrowright: 1 };
   const PHASES = ['开局', '蝙蝠来袭', '蝙蝠来袭', '甲虫来袭', '术士来袭', '精英来袭', '压力上升', '首领前夜', '首领战', '首领战', '后期', '后期', '后期', '后期', '后期'];
@@ -142,10 +142,17 @@
     return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
   function fmtNum(n) { return Math.round(n).toLocaleString('en-US'); }
+  function applyDisplay() {
+    renderer.showDamage = $('show-damage').checked = settings.showDamage !== false;
+    renderer.allowShake = $('allow-shake').checked = settings.allowShake !== false;
+    if (!renderer.showDamage) renderer.nums.length = 0;
+    if (!renderer.allowShake) renderer.shake = 0;
+  }
   function loadPersistent() {
     try { settings = Object.assign(settings, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')); } catch (e) { /* ignore */ }
     if (!Number.isFinite(settings.volume) || settings.volume < 0 || settings.volume > 1) settings.volume = 0.7;
     if (!Object.hasOwn(C.cores, settings.core)) settings.core = C.defaultCore;
+    applyDisplay();
     showCore(engine ? engine.state.core : settings.core);
     audio.setVolume(settings.volume);
     const pct = Math.round(settings.volume * 100);
@@ -164,7 +171,7 @@
   function updateHighScore() {
     let best = 0;
     try { best = Number(localStorage.getItem(SCORE_KEY) || 0); } catch (e) { /* ignore */ }
-    if (els.highScore) els.highScore.textContent = best > 0 ? ('最高分：' + fmtNum(best)) : '最高分：—';
+    if (els.highScore) els.highScore.textContent = '最高分 ' + (best > 0 ? fmtNum(best) : '—');
   }
   function saveHighScore(sum) {
     const score = scoreOf(sum);
@@ -256,7 +263,9 @@
   }
 
   const rush = C.rush;
-  $('rush-minutes').textContent = rush.waves.reduce((n,w)=>n+w.duration,0)/60;
+  $('survival-time').textContent = C.events.find(w=>C.enemies[w.enemy]?.boss).t/60+' 分钟见首领';
+  $('rush-minutes').textContent = rush.waves.length+' 波 · '+rush.waves.reduce((n,w)=>n+w.duration,0)/60+' 分钟';
+  $('trial-seconds').textContent = C.trial.limit+' 秒决战';
   const routes = Object.keys(rush.routes);
   let basket = new Set();
   const routeColors = {halo:'#ff9363',orbit:'#ffd878',chain:'#89e5ff'};
@@ -357,6 +366,7 @@
   }
   function openShop() {
     mode='shop';
+    els.hud.inert=true;
     clearTransients(); keyboardKeys.clear();
     els.upgrade.classList.add('hidden');
     basket.clear();
@@ -371,8 +381,9 @@
   }
   function leaveShop() {
     if (mode!=='shop' || !engine.nextWave([...basket])) return;
+    if (document.activeElement.closest('#screen-shop')) document.activeElement.blur();
     $('screen-shop').classList.add('hidden');
-    mode='playing'; accumulator=0; lastTs=performance.now(); dpsSamples=[];
+    mode='playing'; els.hud.inert=false; accumulator=0; lastTs=performance.now(); dpsSamples=[];
     clearTransients(); keyboardKeys.clear();
     audio.play(engine.state.flags.bossSpawned?'boss':'upgrade');
     updateHud();
@@ -427,6 +438,7 @@
     els.end.classList.add('hidden');
     els.vignette.style.opacity = '0';
     els.hud.classList.remove('hidden');
+    els.hud.inert=false;
     els.touchControls.classList.toggle('hidden', !window.matchMedia('(pointer: coarse)').matches);
     setAutoBadge();
     const core = C.cores[engine.state.core];
@@ -470,6 +482,7 @@
     if (!choices || choices.length === 0) { mode = 'playing'; return; }
     releaseJoystick();
     mode = 'upgrade';
+    els.hud.inert=true;
     const pending = s.player.pendingLevelUps;
     const weapons = Object.keys(s.weapons).map(id => weaponDef(id).name + ' Lv.' + s.weapons[id].level);
     $('rush-progress').classList.toggle('hidden',!s.rush);
@@ -490,13 +503,18 @@
       (s.weapons.orbit && s.weapons.chain && !s.hasReforged ? '耗 1 枚激活磁轨，可切回' : '消耗 1 枚，可切回原卡');
     els.upgradeSub.textContent = '当前等级 ' + s.player.level + ' · 第 ' + (s.choiceLog.length + 1) + ' 次强化' + (pending > 1 ? ' · 连续升级 ×' + pending : '');
     els.upgradeCards.innerHTML = choices.map(function (c, i) {
-      let detail = c.detail;
+      let detail = c.detail, recipe = '';
       if (s.rush && !s.rush.evolved) {
         const id=s.rush.id, route=rush.routes[id];
-        if ((c.id===id && c.level<=rush.evolveLevel) ||
-          (c.id===route.catalyst && c.level<=rush.catalystLevel)) detail='◆ '+route.name+'配方 · '+detail;
+        const weapon=c.id===id && c.level<=rush.evolveLevel;
+        const passive=c.id===route.catalyst && c.level<=rush.catalystLevel;
+        if (weapon || passive) {
+          const completes=(weapon ? c.level : s.weapons[id].level)>=rush.evolveLevel &&
+            (passive ? c.level : s.passives[route.catalyst])>=rush.catalystLevel;
+          recipe=completes?'立即进化':'◆ '+route.name+'配方';
+        }
       }
-      if (!s.trial && c.kind === 'weapon-new' &&
+      if (!s.trial && !s.rush && c.kind === 'weapon-new' &&
         ((c.id === 'orbit' && s.weapons.chain) || (c.id === 'chain' && s.weapons.orbit))) {
         detail = (s.hasReforged ? '激活磁轨' : '重铸后激活磁轨') + ' · 接触减伤 ' + Math.round(C.forge.magneticGuard*100) + '%';
       }
@@ -508,13 +526,15 @@
         const radius = lv => Math.round(C.player.pickupRadius * (1 + C.stats.magnetPerLevel * lv));
         detail = '拾取半径 ' + radius(c.level - 1) + ' → ' + radius(c.level) + ' px';
       }
-      return '<button type="button" class="upcard" data-idx="' + i + '" style="--c:' + c.color + ';animation-delay:' + (i * 55) + 'ms" aria-label="' + c.title + ' ' + c.subtitle + '">' +
-        '<div class="card-top"><div class="glyph">' + c.icon + '</div><span class="tag">' + c.tag + '</span></div>' +
+      const pips = c.maxLevel ? '<span class="ranks" aria-hidden="true">'+Array.from({length:c.maxLevel},(_,n)=>
+        '<i class="'+(n<c.level-1?'owned':n===c.level-1?'next':'')+'"></i>').join('')+'</span>' : '';
+      return '<button type="button" class="upcard" data-idx="' + i + '" style="--c:' + c.color + ';animation-delay:' + (i * 45) + 'ms">' +
+        '<div class="card-top"><div class="glyph">' + c.icon + '</div><span class="tag'+(recipe?' recipe':'')+'">' + (recipe || c.tag) + '</span></div>' +
         '<div class="card-name">' + c.title + '</div>' +
-        '<div class="card-sub">' + c.subtitle + '</div>' +
+        '<div class="card-sub">' + c.subtitle + pips + '</div>' +
         '<div class="card-desc">' + c.desc + '</div>' +
         '<div class="card-detail">' + detail + '</div>' +
-        '<span class="card-key">' + (i + 1) + '</span>' +
+        '<span class="card-key" aria-hidden="true">' + (i + 1) + '</span>' +
         '</button>';
     }).join('');
     els.upgrade.classList.remove('hidden');
@@ -552,6 +572,7 @@
     if (engine.state.player.pendingLevelUps > 0) { openUpgrade(); return; }
     if (engine.state.rush?.shop) { openShop(); return; }
     mode = 'playing';
+    els.hud.inert=false;
     accumulator = 0;
   }
 
@@ -562,6 +583,7 @@
       releaseJoystick();
       keyboardKeys.clear();
       mode = 'paused';
+      els.hud.inert=true;
       const s = engine.state;
       els.pauseStats.innerHTML = '<span>存活 <b>' + fmtClock(s.time) + '</b></span><span>等级 <b>' + s.player.level + '</b></span><span>击杀 <b>' + s.stats.kills + '</b></span>' +
         (s.rush ? '<span>铁料 <b>'+s.rush.ore+'</b></span>' : !s.trial ? '<span>炉印 <b>' + s.stamps + '</b></span>' : '');
@@ -575,9 +597,12 @@
         $('quench-guide').textContent=routePlan(s)+'。'+rush.routes[a.id].hint+
           (a.wave===rush.waves.length-1 ? (a.ward?'炉盾可挡一次震荡。':a.wardUsed?'炉盾已消耗。':'')+'箭头指向最近的震荡边界，请留意敌人。' : '每击杀 '+rush.killsPerOre+' 只敌人额外获得 1 铁料，波间可购买强化。');
       }
+      $('control-guide').textContent=coarse.matches?'左半屏拖动 · 右下角淬火 · 轻触选卡':
+        'WASD、方向键或按住左键移动　·　空格或右键淬火　·　1–3 选卡';
       els.pause.classList.remove('hidden');
     } else if (mode === 'paused') {
       mode = 'playing';
+      els.hud.inert=false;
       els.pause.classList.add('hidden');
       lastTs = performance.now();
     }
@@ -594,7 +619,11 @@
 
   function finishRun() {
     if (!engine) return;
+    releaseJoystick();
+    keyboardKeys.clear();
+    quenchQueued=false;
     mode = 'ended';
+    els.hud.inert=true;
     accumulator = 0;
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0; }
     fillEndScreen();
@@ -663,10 +692,14 @@
     els.endBuild.innerHTML = chips.join('');
     const sources = Object.entries(s.stats.damageBySource).sort((a,b) => b[1]-a[1]);
     const shares = C.weapons.filter(w => sum.weapons[w.id]).map(w =>
-      w.name + ' ' + Math.round(100*s.stats.byWeapon[w.id].dmg / Math.max(1, s.stats.damageDealt)) + '%');
-    if (sum.counterDamage) shares.push('反击 ' + Math.round(100*sum.counterDamage/sum.damageDealt) + '%');
-    els.endSub.textContent += ' 有效伤害占比 ' + shares.join(' · ') +
-      (sources.length ? '。主要承伤来自' + sourceLabel(sources[0][0]) + '。' : '。');
+      ({name:w.name, color:w.color, damage:s.stats.byWeapon[w.id].dmg}));
+    if (s.stats.byWeapon.riposte.dmg) shares.push({name:'反击',color:C.cores.riposte.color,damage:s.stats.byWeapon.riposte.dmg});
+    shares.sort((a,b)=>b.damage-a.damage);
+    const total=s.stats.damageDealt;
+    $('damage-share').innerHTML=total ? '<div class="share-track" aria-hidden="true">'+shares.map(w=>
+      '<i style="flex:'+w.damage+';background:'+w.color+'"></i>').join('')+'</div><div class="share-legend">伤害占比'+shares.map(w=>
+      '<span style="--c:'+w.color+'" title="有效伤害 '+fmtNum(w.damage)+'">'+w.name+' <b>'+Math.round(100*w.damage/total)+'%</b></span>').join('')+'</div>' : '';
+    if(sources.length && result!=='defeat') els.endSub.textContent += ' 主要承伤来自' + sourceLabel(sources[0][0]) + '。';
     els.endNote.textContent = (assisted ? '演示 / 跳时 · 不计纪录 · ' : '') + (s.rush ? '消耗 '+s.rush.spent+' 铁料 · '+(s.rush.evolved ? (s.rush.evolvedAt*STEP).toFixed(1)+' 秒进化' : '未进化') : s.trial ? '限时挑战' : '得分 ' + fmtNum(scoreOf(sum))) +
       ' · ' + C.cores[s.core].name + ' ' + sum.quenchUses + ' 次' +
       (s.core === 'riposte' ? '（触发 ' + sum.counters + ' 次）' : '') +
@@ -812,7 +845,7 @@
     if (keyboardKeys.has('d') || keyboardKeys.has('arrowright')) x += 1;
     if (keyboardKeys.has('w') || keyboardKeys.has('arrowup')) y -= 1;
     if (keyboardKeys.has('s') || keyboardKeys.has('arrowdown')) y += 1;
-    x += touchInput.x; y += touchInput.y;
+    if (!x && !y) { x=touchInput.x; y=touchInput.y; }
     const quench = quenchQueued;
     quenchQueued = false;
     return { x: x, y: y, quench };
@@ -830,33 +863,101 @@
   });
   qButton.addEventListener('click', e => { if (!e.detail) requestQuench(); });
 
+  // 鼠标以角色为原点，触控在左半屏落指处生成摇杆。每次只跟踪一个移动指针。
+  let steering=null;
+  const guide=$('move-guide');
   function updateJoystick(e) {
-    const r = els.joystick.getBoundingClientRect();
-    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-    const max = r.width * 0.34, d = Math.sqrt(dx * dx + dy * dy) || 1;
-    const scale = d > max ? max / d : 1;
-    const kx = dx * scale, ky = dy * scale;
-    els.joystickKnob.style.transform = 'translate(calc(-50% + ' + kx + 'px), calc(-50% + ' + ky + 'px))';
-    touchInput = { x: kx / max, y: ky / max };
+    const {x,y,max,mouse}=steering;
+    const dx=e.clientX-x,dy=e.clientY-y,d=Math.hypot(dx,dy);
+    const dead=mouse?10:5;
+    const power=Math.min(1,Math.max(0,(d-dead)/(max-dead)));
+    const ux=dx/(d||1),uy=dy/(d||1);
+    touchInput.x=ux*power;
+    touchInput.y=uy*power;
+    if (mouse) {
+      guide.classList.toggle('hidden',!power);
+      guide.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
+    } else {
+      els.joystickKnob.style.transform='translate(-50%,-50%) translate('+ux*max*power+'px,'+uy*max*power+'px)';
+    }
   }
-  els.joystick.addEventListener('pointerdown', function (e) {
-    if (mode !== 'playing' || joystickPointer !== null) return;
-    joystickPointer = e.pointerId; els.joystick.setPointerCapture(e.pointerId); updateJoystick(e); takeOver();
-  });
-  els.joystick.addEventListener('pointermove', function (e) { if (e.pointerId === joystickPointer) updateJoystick(e); });
+  function startSteering(e) {
+    if (mode!=='playing'||joystickPointer!==null||e.button!==0) return;
+    const onPad=e.currentTarget===els.joystick;
+    const mouse=!onPad && e.pointerType==='mouse';
+    if (!onPad && !mouse && e.clientX>innerWidth/2) return;
+    const owner=e.currentTarget;
+    if (!mouse) els.touchControls.classList.remove('hidden');
+    const pad=!mouse && els.joystick.getBoundingClientRect();
+    const x=mouse ? innerWidth/2 : onPad ? pad.left+pad.width/2 : e.clientX;
+    const y=mouse ? innerHeight/2 : onPad ? pad.top+pad.height/2 : e.clientY;
+    if (!mouse && !onPad) {
+      els.joystick.style.left=(x-pad.width/2)+'px';
+      els.joystick.style.top=(y-pad.height/2)+'px';
+    }
+    steering={owner,mouse,x,y,max:mouse ? 70 : pad.width*.34};
+    joystickPointer=e.pointerId;
+    owner.setPointerCapture(e.pointerId);
+    els.joystick.classList.toggle('dragging',!mouse);
+    takeOver();
+    updateJoystick(e);
+  }
   function releaseJoystick(e) {
     if (e && e.pointerId !== joystickPointer) return;
+    const id=joystickPointer,control=steering;
+    steering=null;
     joystickPointer = null; touchInput = { x: 0, y: 0 };
+    if (control?.owner.hasPointerCapture(id)) control.owner.releasePointerCapture(id);
+    guide.classList.add('hidden');
+    els.joystick.classList.remove('dragging');
+    els.joystick.style.left=els.joystick.style.top='';
+    if (!coarse.matches) els.touchControls.classList.add('hidden');
     els.joystickKnob.style.transform = 'translate(-50%, -50%)';
   }
-  els.joystick.addEventListener('lostpointercapture', releaseJoystick);
+  for (const surface of [els.canvas,els.joystick]) {
+    surface.addEventListener('pointerdown',startSteering);
+    surface.addEventListener('lostpointercapture',e=>{
+      // Edge 右键菜单会让仍按住左键的鼠标失去捕获，继续由窗口追踪。
+      if (steering?.mouse && (e.buttons&1)) return;
+      releaseJoystick(e);
+    });
+    // 按住左键再按右键时浏览器只产生 mousedown，不会再发 pointerdown。
+    surface.addEventListener('mousedown',e=>{
+      if (mode==='playing' && e.button===2) { e.preventDefault(); requestQuench(); }
+    });
+    surface.addEventListener('contextmenu',e=>{if(mode==='playing') e.preventDefault();});
+  }
+  window.addEventListener('pointermove',e=>{
+    if (e.pointerId!==joystickPointer) return;
+    if (steering.mouse && !(e.buttons&1)) releaseJoystick(e);
+    else updateJoystick(e);
+  });
+  for (const name of ['pointerup','pointercancel']) window.addEventListener(name,releaseJoystick);
+  document.documentElement.addEventListener('pointerleave',e=>{
+    if (steering?.mouse) releaseJoystick(e);
+  });
+  window.addEventListener('resize', () => releaseJoystick());
   window.addEventListener('blur', () => releaseJoystick());
-  els.joystick.addEventListener('pointerup', releaseJoystick);
-  els.joystick.addEventListener('pointercancel', releaseJoystick);
+
+  function browseCards(k) {
+    const group={upgrade:'.upcard',rush:'[data-route]',trial:'[data-build]'}[mode];
+    if (!group || !['arrowleft','arrowright'].includes(k)) return false;
+    const cards=Array.from(document.querySelectorAll(group));
+    if (!cards.length) return false;
+    const index=cards.indexOf(document.activeElement);
+    const dir=k==='arrowright'?1:-1;
+    const next=index<0 ? (dir>0?0:cards.length-1) : (index+dir+cards.length)%cards.length;
+    if (mode==='upgrade') takeOver();
+    cards[next].focus();
+    return true;
+  }
 
   document.addEventListener('keydown', function (e) {
     if (e.target.type === 'range' && e.key.startsWith('Arrow')) return;
+    if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
     const k = (e.key || '').toLowerCase();
+    if (e.repeat && (k==='enter' || k===' ')) {e.preventDefault();return;}
+    if (!e.repeat && browseCards(k)) {e.preventDefault();return;}
     if (k === ' ' && mode === 'playing') {
       e.preventDefault();
       if (!e.repeat) requestQuench();
@@ -870,6 +971,7 @@
     }
     if (mode==='shop') {
       if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (k==='enter' && e.target.matches('#shop-suggest')) return;
       const slot=/^[1-9]$/.test(k) ? engine.stock()[Number(k)-1] : null;
       if (k==='enter' || slot) {
         e.preventDefault(); takeOver();
@@ -893,7 +995,7 @@
       return;
     }
     if (mode === 'ended') { if (k === 'enter' && e.target.tagName !== 'BUTTON') replay(false); return; }
-    if (autoMode && (MOVE_KEYS[k] || (mode === 'upgrade' && ['1','2','3','r'].includes(k)))) takeOver();
+    if (autoMode && ((mode==='playing' && MOVE_KEYS[k]) || (mode === 'upgrade' && ['1','2','3','r'].includes(k)))) takeOver();
     if (mode === 'upgrade') {
       if (k === 'r') showAlternative();
       if (k === '1' || k === '2' || k === '3') chooseUpgrade(parseInt(k, 10) - 1);
@@ -962,6 +1064,13 @@
   ['volume', 'pause-volume'].forEach(function (id) {
     $(id).addEventListener('input', function (e) { saveVolume(e.target.value); });
   });
+  for (const [id,key] of [['show-damage','showDamage'],['allow-shake','allowShake']]) {
+    $(id).addEventListener('change',()=>{
+      settings[key]=$(id).checked;
+      applyDisplay();
+      try { localStorage.setItem(STORAGE_KEY,JSON.stringify(settings)); } catch (_) {}
+    });
+  }
 
   /* ============================ 遥测导出 ============================ */
 
@@ -1115,7 +1224,7 @@
       if (s.ended) finishRun();
       else if (s.player.pendingLevelUps > 0) openUpgrade();
       else if (s.rush?.shop) openShop();
-      else { els.upgrade.classList.add('hidden'); mode = 'playing'; }
+      else { els.upgrade.classList.add('hidden'); mode = 'playing'; els.hud.inert=false; }
       return { time: s.time, level: s.player.level, hp: s.player.hp, result: s.result, mode: mode };
     }
   };
